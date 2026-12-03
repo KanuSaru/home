@@ -255,6 +255,10 @@ export const projects: Project[] = [
       en: "A yearly Christmas SQL competition with a live leaderboard.",
       es: "Una competencia anual de SQL de Navidad con tabla de posiciones en vivo.",
     },
+    links: [
+      { label: { en: "Play", es: "Jugar" }, href: "https://frostvale.erickdonado.com/" },
+      { label: { en: "Code", es: "Código" }, href: "https://github.com/KanuSaru/frostvale-sql" },
+    ],
   },
   {
     name: "Living Dex Planner",
@@ -265,7 +269,7 @@ export const projects: Project[] = [
       es: "Planea la forma más rápida de completar una living dex de Pokémon entre generaciones.",
     },
     links: [
-      { label: { en: "Open it", es: "Abrir" }, href: "https://kanusaru.github.io/living-dex-planner/" },
+      { label: { en: "Open it", es: "Abrir" }, href: "https://dex.erickdonado.com/" },
       { label: { en: "Code", es: "Código" }, href: "https://github.com/KanuSaru/living-dex-planner" },
     ],
   },
@@ -277,6 +281,10 @@ export const projects: Project[] = [
       en: "Sign-in with one-time codes by email and JWT sessions.",
       es: "Inicio de sesión con códigos de un solo uso por correo y sesiones JWT.",
     },
+    links: [
+      { label: { en: "Try it", es: "Probar" }, href: "https://otp.erickdonado.com/" },
+      { label: { en: "Code", es: "Código" }, href: "https://github.com/KanuSaru/otp-auth-fastapi" },
+    ],
   },
 ];
 

@@ -269,15 +269,16 @@ export const work = {
           en: "Plans the fastest way to complete a Pokémon living dex across game generations, with PokéAPI.",
           es: "Planea la forma más rápida de completar una living dex de Pokémon entre generaciones, con PokéAPI.",
         },
-        href: "https://kanusaru.github.io/living-dex-planner/",
+        href: "https://dex.erickdonado.com/",
       },
       {
         when: "2026",
         title: { en: "Frostvale SQL", es: "Frostvale SQL" },
         detail: {
-          en: "A yearly Christmas SQL competition set in Santa's workshop: fifteen challenges every December, with a live leaderboard, teams and classes. In English and Spanish. FastAPI, Railway, GitHub Pages.",
-          es: "Una competencia anual de SQL de Navidad en el taller de Santa: quince retos cada diciembre, con tabla de posiciones en vivo, equipos y clases. En inglés y español. FastAPI, Railway, GitHub Pages.",
+          en: "A yearly Christmas SQL competition set in Santa's workshop: fifteen challenges every December, with a live leaderboard, teams and classes. In English and Spanish. FastAPI, Render, GitHub Pages.",
+          es: "Una competencia anual de SQL de Navidad en el taller de Santa: quince retos cada diciembre, con tabla de posiciones en vivo, equipos y clases. En inglés y español. FastAPI, Render, GitHub Pages.",
         },
+        href: "https://frostvale.erickdonado.com/",
       },
       {
         when: "2026",
@@ -286,6 +287,7 @@ export const work = {
           en: "One-time codes by email and JWT sessions. FastAPI, SQLAlchemy.",
           es: "Códigos de un solo uso por correo y sesiones JWT. FastAPI, SQLAlchemy.",
         },
+        href: "https://otp.erickdonado.com/",
       },
     ] as Line[],
   },
