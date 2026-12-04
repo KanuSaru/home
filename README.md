@@ -1,5 +1,7 @@
 # Kanu
 
+English · [Español](README.es.md)
+
 The personal site of Erick Donado (Kanu): **[erickdonado.com](https://erickdonado.com)**.
 Research, notes, a free route into machine learning, a guestbook, a locked journal, and
 pictures drawn in 1-bit pixels by the browser. In English, and in Spanish under `/es/`.
@@ -14,8 +16,9 @@ by GitHub Pages. There's no server of its own.
   and `/es/work/` in Spanish; the language switch moves between them and remembers the
   visitor's choice.
 - **Live widgets** (what I'm listening to, Discord status, weather, visitors, mood) are
-  filled in by the visitor's browser from public APIs: ListenBrainz, Lanyard, Open-Meteo,
-  GoatCounter and imood. None of them needs a secret.
+  filled in by the visitor's browser from public APIs: ListenBrainz (with album covers
+  from the Cover Art Archive and iTunes), Lanyard, Open-Meteo, GoatCounter and imood.
+  None of them needs a secret.
 - **The guestbook** is the only part with a server: a small Cloudflare Worker with a D1
   database, from [leave-a-mark](https://github.com/KanuSaru/leave-a-mark). It lives in
   its own repo, with its own settings and secrets.
@@ -37,6 +40,8 @@ The build runs four steps (`npm run build`):
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # the whole site, in out/
+npm run og       # only the link preview images
+npm run feeds    # only the RSS feeds
 ```
 
 Node 26, the same version the deploy uses, so if it builds on your computer it builds there.
@@ -157,6 +162,10 @@ and `components/MusicPlayer.tsx`; their settings are in `config` at the top of
   asking for Pro to read its API.) The last song played is remembered in the visitor's
   browser and stays on screen while ListenBrainz is down; "playing right now" only shows
   on a fresh answer. ListenBrainz works out the month's top songs about once a day.
+  Now playing's album cover comes from the Cover Art Archive when ListenBrainz has matched
+  the release, and otherwise from iTunes search (no key), which is only trusted when the artist is the
+  same. The song playing right now is never matched, so its cover always comes from
+  iTunes; each lookup is remembered in the visitor's browser.
 - **Music**: while `music.tracks` is empty, it lists my five most played songs this month.
   With tracks (mp3 or m4a in `public/music/`, listed in `music.tracks`, each under 100 MB),
   it becomes the `dither-player` music player. Only upload music I made or can share.
@@ -212,6 +221,8 @@ again sooner. The journal is kept out of search results with `noindex`.
 - `components/NoteFigures.tsx`, `LearnFigures.tsx`: the figures notes can use
 - `components/Widgets.tsx`, `MusicPlayer.tsx`, `Updates.tsx`: the sidebar
 - `components/SmoothScroll.tsx`, `ScrollRail.tsx`: wheel scrolling and the mouse scrollbar
+- `components/Analytics.tsx`: counts each page change in GoatCounter, not only the first page
+- `components/NotFoundPage.tsx`: the page for addresses that don't exist, in the address's language
 - `lib/i18n.tsx`, `lib/route.tsx`: languages and addresses
 - `lib/markdown.ts`, `lib/notes.ts`: reading the notes
 - `lib/seal.mjs`, `scripts/journal.mjs`: sealing and opening the journal
