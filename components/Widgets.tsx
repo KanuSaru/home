@@ -203,6 +203,42 @@ export function coverOf(releaseMbid?: string) {
   return releaseMbid ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : undefined;
 }
 
+/**
+ * The cover from iTunes search (open, no key), for songs ListenBrainz hasn't matched:
+ * "playing now" never is. Looked up once per song and remembered in the browser; a
+ * result only counts when the artist is the same, so a wrong cover never shows.
+ */
+function useItunesCover(artist: string | undefined, name: string | undefined, skip: boolean) {
+  const [cover, setCover] = useState<{ key: string; url: string | null } | null>(null);
+  const key = artist && name ? `${artist}\u0000${name}` : null;
+  useEffect(() => {
+    if (!key || skip || !artist || !name) return;
+    const store = `itunes-cover:${key}`;
+    try {
+      const saved = localStorage.getItem(store);
+      if (saved !== null) return setCover({ key, url: saved || null });
+    } catch {}
+    let alive = true;
+    const q = new URLSearchParams({ term: `${artist} ${name}`, entity: "song", limit: "5" });
+    fetch(`https://itunes.apple.com/search?${q}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((json: { results?: { artistName: string; artworkUrl100?: string }[] }) => {
+        const same = (a: string) => a.toLowerCase().trim() === artist.toLowerCase().trim();
+        const hit = json.results?.find((r) => same(r.artistName) && r.artworkUrl100);
+        const url = hit?.artworkUrl100?.replace(/100x100bb/, "300x300bb") ?? null;
+        try {
+          localStorage.setItem(store, url ?? "");
+        } catch {}
+        if (alive) setCover({ key, url });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [key, skip, artist, name]);
+  return cover && cover.key === key ? cover.url : null;
+}
+
 function ago(lang: "en" | "es", unixSeconds: number) {
   const s = Math.round(unixSeconds - Date.now() / 1000);
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
@@ -239,6 +275,8 @@ export function NowPlaying() {
       };
     }
   }
+  const fallbackCover = useItunesCover(track?.artist, track?.name, DEMO || !!track?.cover);
+  if (track && !track.cover && fallbackCover) track.cover = fallbackCover;
   const loading = !track && (playing === undefined || recent === undefined);
   const failed = !track && playing === null && recent === null;
 
