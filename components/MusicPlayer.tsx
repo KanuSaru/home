@@ -38,7 +38,7 @@ function TopSongs() {
     !DEMO && user
       ? `https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(user)}/recordings?range=this_month&count=5`
       : null;
-  // a 204 (no stats yet this month) arrives as {}, which reads as "nothing played yet"
+  // a 204 (ListenBrainz hasn't worked out this month's stats yet, as on the first day or so) arrives as {}
   const { data: live } = useRemembered<TopTracks>(url, 30 * 60_000, "listenbrainz-top");
   const songs: Top[] | null = DEMO
     ? SAMPLE
