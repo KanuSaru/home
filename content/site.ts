@@ -94,7 +94,7 @@ export const widgets = {
     favesText: { en: "Songs I keep coming back to.", es: "Canciones a las que siempre vuelvo." },
     // without tracks of my own, the widget lists what I've played most this month (ListenBrainz)
     topText: { en: "What I've played most this month.", es: "Lo que más he escuchado este mes." },
-    topEmpty: { en: "Nothing played yet this month.", es: "Todavía nada este mes." },
+    topEmpty: { en: "This month's plays are still being counted.", es: "Las escuchas de este mes aún se están contando." },
     plays: { en: "{n} plays", es: "{n} veces" },
     playlist: { en: "My playlist on Spotify", es: "Mi playlist en Spotify" },
     playlistOther: { en: "My playlist", es: "Mi playlist" },
