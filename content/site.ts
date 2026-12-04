@@ -8,12 +8,8 @@ export type L = { en: string; es: string };
 // "Not connected yet" instead of breaking.
 // ---------------------------------------------------------------------------
 export const config = {
-  lastfm: {
-    user: "KanuSaru",
-    // Free read-only key from https://www.last.fm/api/account/create (the API key,
-    // never the shared secret). Empty until you create one.
-    apiKey: "a44bb146945439eacaa8447e379a74f8",
-  },
+  // Your ListenBrainz username (listenbrainz.org/user/<username>): public, no key needed.
+  listenbrainz: "KanuSaru",
   discordId: "405104130110128150", // read through Lanyard (discord.gg/lanyard)
   goatcounter: "kanu", // kanu.goatcounter.com
   imood: "kanu", // imood.com/users/kanu; set your mood there
@@ -90,13 +86,13 @@ export const widgets = {
     title: { en: "Now playing", es: "Sonando" },
     now: { en: "Playing right now", es: "Sonando ahora mismo" },
     last: { en: "Last played {t}", es: "Sonó {t}" },
-    via: { en: "via Last.fm", es: "vía Last.fm" },
+    via: { en: "via ListenBrainz", es: "vía ListenBrainz" },
   },
   player: {
     title: { en: "Music", es: "Música" },
     // the player's own words (tabs, buttons…) come from dither-player in both languages
     favesText: { en: "Songs I keep coming back to.", es: "Canciones a las que siempre vuelvo." },
-    // without tracks of my own, the widget lists what I've played most this month (Last.fm)
+    // without tracks of my own, the widget lists what I've played most this month (ListenBrainz)
     topText: { en: "What I've played most this month.", es: "Lo que más he escuchado este mes." },
     topEmpty: { en: "Nothing played yet this month.", es: "Todavía nada este mes." },
     plays: { en: "{n} plays", es: "{n} veces" },

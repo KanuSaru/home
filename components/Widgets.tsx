@@ -30,9 +30,10 @@ export function usePoll<T>(url: string | null, everyMs: number) {
 /**
  * Like usePoll, but with a memory: the last good answer is kept in the visitor's browser
  * under `remember`, shown right away on the next visit, and kept on screen whenever the
- * service fails (Last.fm has bad moments). `stale` says the data on screen is that saved
+ * service fails. `stale` says the data on screen is that saved
  * copy, not a fresh answer. An answer with an "error" field counts as a failure, since
- * Last.fm reports some failures that way.
+ * some services report failures that way. An empty answer (204: ListenBrainz says
+ * "nothing yet" so) comes out as {}.
  */
 export function useRemembered<T>(url: string | null, everyMs: number, remember?: string) {
   const [data, setData] = useState<T | null | undefined>(undefined);
@@ -54,7 +55,7 @@ export function useRemembered<T>(url: string | null, everyMs: number, remember?:
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error(String(res.status));
-        const json = (await res.json()) as T;
+        const json = (res.status === 204 ? {} : await res.json()) as T;
         if (json && typeof json === "object" && "error" in json) throw new Error("error in answer");
         if (!alive) return;
         setData(json);
@@ -186,18 +187,21 @@ export function MoonReadout() {
 
 // ---------------------------------------------------------------- music
 
-type LastFm = {
-  recenttracks?: {
-    track: {
-      name: string;
-      artist: { "#text": string };
-      album: { "#text": string };
-      image: { "#text": string; size: string }[];
-      "@attr"?: { nowplaying: string };
-      date?: { uts: string };
-    }[];
+type Listen = {
+  listened_at?: number;
+  track_metadata: {
+    track_name: string;
+    artist_name: string;
+    release_name?: string;
+    mbid_mapping?: { caa_release_mbid?: string };
   };
 };
+type Listens = { payload?: { listens?: Listen[] } };
+
+/** Cover Art Archive's small front cover, when ListenBrainz matched the release. */
+export function coverOf(releaseMbid?: string) {
+  return releaseMbid ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : undefined;
+}
 
 function ago(lang: "en" | "es", unixSeconds: number) {
   const s = Math.round(unixSeconds - Date.now() / 1000);
@@ -211,33 +215,38 @@ function ago(lang: "en" | "es", unixSeconds: number) {
 export function NowPlaying() {
   const t = useT();
   const { lang } = useLang();
-  const { user, apiKey } = config.lastfm;
-  const url =
-    !DEMO && user && apiKey
-      ? `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(user)}&api_key=${apiKey}&format=json&limit=1`
-      : null;
-  const { data: live, stale } = useRemembered<LastFm>(url, 60_000, "lastfm-recent");
+  const user = config.listenbrainz;
+  const url = !DEMO && user ? `https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}` : null;
+  // "playing now" is only ever fresh (never remembered); the last finished listen is
+  // remembered, so it stays on screen when ListenBrainz is down
+  const playing = usePoll<Listens>(url && `${url}/playing-now`, 60_000);
+  const { data: recent } = useRemembered<Listens>(url && `${url}/listens?count=1`, 60_000, "listenbrainz-recent");
 
   let track: { name: string; artist: string; album?: string; cover?: string; now: boolean; when?: number } | null = null;
   if (DEMO) track = { name: "Loving", artist: "Loving", now: true };
-  else if (live?.recenttracks?.track?.[0]) {
-    const tr = live.recenttracks.track[0];
-    track = {
-      name: tr.name,
-      artist: tr.artist["#text"],
-      album: tr.album?.["#text"] || "",
-      cover: tr.image?.find((i) => i.size === "large")?.["#text"] || undefined,
-      // a saved copy can't vouch for "listening now": it only says what played last
-      now: !stale && tr["@attr"]?.nowplaying === "true",
-      when: tr.date ? Number(tr.date.uts) : undefined,
-    };
+  else {
+    const now = playing?.payload?.listens?.[0];
+    const l = now ?? recent?.payload?.listens?.[0];
+    if (l) {
+      const m = l.track_metadata;
+      track = {
+        name: m.track_name,
+        artist: m.artist_name,
+        album: m.release_name || "",
+        cover: coverOf(m.mbid_mapping?.caa_release_mbid),
+        now: !!now,
+        when: now ? undefined : l.listened_at,
+      };
+    }
   }
+  const loading = !track && (playing === undefined || recent === undefined);
+  const failed = !track && playing === null && recent === null;
 
   return (
     <Panel title={t(w.music.title)} example={DEMO}>
       {!DEMO && !url && <p className="small muted">{t(ui.notConnected)}</p>}
-      {url && live === undefined && <p className="readout">…</p>}
-      {url && live === null && <p className="small muted">{t(ui.unavailable)}</p>}
+      {url && loading && <p className="readout">…</p>}
+      {url && failed && <p className="small muted">{t(ui.unavailable)}</p>}
       {track && (
         <div className="track">
           <div className="cover" aria-hidden="true">

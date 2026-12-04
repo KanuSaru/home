@@ -6,8 +6,8 @@
 // (github.com/KanuSaru/dither-player), dressed in the site's colors (see .music in
 // globals.css); the sidebar stays in place between pages, so the music keeps playing.
 //
-// Without them it lists the songs I've played most this month, from Last.fm, with a
-// link to my playlist. No outside player is loaded.
+// Without them it lists the songs I've played most this month, from ListenBrainz
+// (its stats are worked out about once a day), with a link to my playlist. No outside player is loaded.
 
 import { DitherPlayer } from "dither-player/react";
 import { config, music, ui, widgets as w } from "@/content/site";
@@ -20,27 +20,35 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
 const TRACKS = music.tracks.map((tr) => ({ title: tr.title, src: `${BASE}/music/${tr.file}` }));
 
-type TopTracks = { toptracks?: { track?: { name: string; url: string; playcount: string; artist: { name: string } }[] } };
-type Top = { name: string; artist: string; url: string; plays: number };
+type TopTracks = {
+  payload?: { recordings?: { track_name: string; artist_name: string; listen_count: number; recording_mbid?: string }[] };
+};
+type Top = { name: string; artist: string; url?: string; plays: number };
 
 const SAMPLE: Top[] = [
-  { name: "Example song", artist: "Example artist", url: "https://www.last.fm/", plays: 31 },
-  { name: "Another example song", artist: "Example artist", url: "https://www.last.fm/", plays: 24 },
-  { name: "A third one", artist: "Someone else", url: "https://www.last.fm/", plays: 19 },
+  { name: "Example song", artist: "Example artist", plays: 31 },
+  { name: "Another example song", artist: "Example artist", plays: 24 },
+  { name: "A third one", artist: "Someone else", plays: 19 },
 ];
 
 function TopSongs() {
   const t = useT();
-  const { user, apiKey } = config.lastfm;
+  const user = config.listenbrainz;
   const url =
-    !DEMO && user && apiKey
-      ? `https://ws.audioscrobbler.com/2.0/?method=user.gettoptracks&user=${encodeURIComponent(user)}&api_key=${apiKey}&format=json&period=1month&limit=5`
+    !DEMO && user
+      ? `https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(user)}/recordings?range=this_month&count=5`
       : null;
-  const { data: live } = useRemembered<TopTracks>(url, 30 * 60_000, "lastfm-top");
+  // a 204 (no stats yet this month) arrives as {}, which reads as "nothing played yet"
+  const { data: live } = useRemembered<TopTracks>(url, 30 * 60_000, "listenbrainz-top");
   const songs: Top[] | null = DEMO
     ? SAMPLE
     : live
-      ? (live.toptracks?.track ?? []).map((tr) => ({ name: tr.name, artist: tr.artist.name, url: tr.url, plays: Number(tr.playcount) }))
+      ? (live.payload?.recordings ?? []).map((r) => ({
+          name: r.track_name,
+          artist: r.artist_name,
+          url: r.recording_mbid ? `https://musicbrainz.org/recording/${r.recording_mbid}` : undefined,
+          plays: r.listen_count,
+        }))
       : null;
   const spotify = /spotify\.com/.test(music.playlist);
 
@@ -59,9 +67,13 @@ function TopSongs() {
                 {i + 1}
               </span>
               <span className="top-text">
-                <a href={s.url} target="_blank" rel="noopener noreferrer">
-                  {s.name}
-                </a>
+                {s.url ? (
+                  <a href={s.url} target="_blank" rel="noopener noreferrer">
+                    {s.name}
+                  </a>
+                ) : (
+                  <span>{s.name}</span>
+                )}
                 <span className="small muted">
                   {s.artist} · {t(w.player.plays, { n: s.plays })}
                 </span>

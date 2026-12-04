@@ -14,7 +14,7 @@ by GitHub Pages. There's no server of its own.
   and `/es/work/` in Spanish; the language switch moves between them and remembers the
   visitor's choice.
 - **Live widgets** (what I'm listening to, Discord status, weather, visitors, mood) are
-  filled in by the visitor's browser from public APIs: Last.fm, Lanyard, Open-Meteo,
+  filled in by the visitor's browser from public APIs: ListenBrainz, Lanyard, Open-Meteo,
   GoatCounter and imood. None of them needs a secret.
 - **The guestbook** is the only part with a server: a small Cloudflare Worker with a D1
   database, from [leave-a-mark](https://github.com/KanuSaru/leave-a-mark). It lives in
@@ -152,10 +152,11 @@ On computers the widgets are a column on the right. On phones and tablets they'r
 and `components/MusicPlayer.tsx`; their settings are in `config` at the top of
 `content/site.ts`:
 
-- **Now playing** and **Music**: Last.fm (`lastfm.user`, `lastfm.apiKey`). The key is a
-  public read-only key from last.fm/api/account/create (the API key, never the shared
-  secret). Both widgets remember Last.fm's last good answer in the visitor's browser and
-  keep showing it while Last.fm is down.
+- **Now playing** and **Music**: ListenBrainz (`listenbrainz`, the username). Its API is
+  public and needs no key. (They used Last.fm until December 2026, when Last.fm started
+  asking for Pro to read its API.) The last song played is remembered in the visitor's
+  browser and stays on screen while ListenBrainz is down; "playing right now" only shows
+  on a fresh answer. ListenBrainz works out the month's top songs about once a day.
 - **Music**: while `music.tracks` is empty, it lists my five most played songs this month.
   With tracks (mp3 or m4a in `public/music/`, listed in `music.tracks`, each under 100 MB),
   it becomes the `dither-player` music player. Only upload music I made or can share.
