@@ -10,15 +10,15 @@ export const updates: Update[] = [
   {
     date: "2026-12-05",
     text: {
-      en: "December is here, and so is Frostvale SQL: fifteen Christmas SQL challenges in Santa's workshop. This year there's a warm-up for anyone who has never written a query, and badges for everyone else. On the Work page, my research finally links to its code: I re-ran the breast ultrasound U-Net the right way and took it from 0.65 to 0.79 Dice. Oh, and two new projects: alacena, which writes recipes from what's in your kitchen, and render-proxy, the little worker behind my subdomains.",
-      es: "Llegó diciembre y con él Frostvale SQL: quince retos de SQL navideños en el taller de Santa. Este año hay un calentamiento para quien nunca ha escrito una consulta, e insignias para todos los demás. En la página de Trabajo, mi investigación por fin enlaza a su código: volví a evaluar el U-Net de ultrasonido de mama como se debe y lo llevé de 0.65 a 0.79 de Dice. Ah, y dos proyectos nuevos: alacena, que escribe recetas con lo que tienes en la cocina, y render-proxy, el pequeño worker detrás de mis subdominios.",
+      en: "Frostvale is back! Fifteen Christmas SQL puzzles, all December long, and this year you can join even if you've never written a query. I also went back to my breast cancer model, found out it wasn't as good as I thought, and fixed it. Oh, and there's a new toy on the Work page: tell it what's in your kitchen and it comes up with a recipe.",
+      es: "¡Volvió Frostvale! Quince acertijos de SQL navideños durante todo diciembre, y este año puedes entrar aunque nunca hayas escrito una consulta. También volví a mirar mi modelo de cáncer de mama, descubrí que no era tan bueno como creía y lo arreglé. Ah, y hay un juguete nuevo en la página de Trabajo: le dices qué hay en tu cocina y te inventa una receta.",
     },
   },
   {
     date: "2026-12-04",
     text: {
-      en: "The Music widget now listens through ListenBrainz instead of Last.fm, and the song playing shows its album cover. At the start of the month it used to say I hadn't played anything; now it admits it's still counting. My apps got their own addresses too: frostvale.erickdonado.com, otp., alacena. and dex. The ones on a free server warn you they can take a minute to wake up.",
-      es: "El widget de Música ahora escucha a través de ListenBrainz en vez de Last.fm, y la canción que suena muestra la portada del álbum. Al empezar el mes decía que no había escuchado nada; ahora admite que todavía está contando. Mis apps también estrenan dirección: frostvale.erickdonado.com, otp., alacena. y dex. Las que viven en un servidor gratis avisan que pueden tardar un minuto en despertar.",
+      en: "The Music widget shows album covers now. It also stopped telling everyone I hadn't listened to anything at the start of each month, which was never true. And my projects got their own addresses, like frostvale.erickdonado.com.",
+      es: "El widget de Música ahora muestra las portadas de los álbumes. Además, dejó de decirle a todo el mundo que no había escuchado nada al empezar cada mes, que nunca fue cierto. Y mis proyectos estrenan dirección propia, como frostvale.erickdonado.com.",
     },
   },
   {
