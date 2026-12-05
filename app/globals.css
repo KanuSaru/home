@@ -942,6 +942,12 @@ main {
   text-wrap: pretty;
 }
 
+.tl-links a + a::before {
+  content: "·";
+  margin: 0 0.45rem;
+  color: var(--ash);
+}
+
 .edu {
   display: grid;
   gap: 0.25rem;

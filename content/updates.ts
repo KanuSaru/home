@@ -10,15 +10,15 @@ export const updates: Update[] = [
   {
     date: "2026-12-05",
     text: {
-      en: "Frostvale SQL is open for December: fifteen Christmas SQL challenges, now with a warm-up, badges and a share card. On the Work page, my research links to its code and results (the U-Net now reaches 0.79 Dice), the publications link to their DOIs, and there are two new projects: alacena and render-proxy.",
-      es: "Frostvale SQL abrió para diciembre: quince retos de SQL navideños, ahora con calentamiento, insignias y una tarjeta para compartir. En la página de Trabajo, mi investigación enlaza a su código y resultados (el U-Net ya llega a 0.79 de Dice), las publicaciones enlazan a su DOI y hay dos proyectos nuevos: alacena y render-proxy.",
+      en: "December is here, and so is Frostvale SQL: fifteen Christmas SQL challenges in Santa's workshop. This year there's a warm-up for anyone who has never written a query, and badges for everyone else. On the Work page, my research finally links to its code: I re-ran the breast ultrasound U-Net the right way and took it from 0.65 to 0.79 Dice. Oh, and two new projects: alacena, which writes recipes from what's in your kitchen, and render-proxy, the little worker behind my subdomains.",
+      es: "Llegó diciembre y con él Frostvale SQL: quince retos de SQL navideños en el taller de Santa. Este año hay un calentamiento para quien nunca ha escrito una consulta, e insignias para todos los demás. En la página de Trabajo, mi investigación por fin enlaza a su código: volví a evaluar el U-Net de ultrasonido de mama como se debe y lo llevé de 0.65 a 0.79 de Dice. Ah, y dos proyectos nuevos: alacena, que escribe recetas con lo que tienes en la cocina, y render-proxy, el pequeño worker detrás de mis subdominios.",
     },
   },
   {
     date: "2026-12-04",
     text: {
-      en: "The Music widgets now read ListenBrainz instead of Last.fm, and show the album cover, from iTunes when ListenBrainz has none. Each web app also has its own address under erickdonado.com: frostvale., otp., alacena. and dex.",
-      es: "Los widgets de Música ahora leen ListenBrainz en vez de Last.fm, y muestran la portada del álbum, de iTunes cuando ListenBrainz no la tiene. Además, cada app web tiene su propia dirección en erickdonado.com: frostvale., otp., alacena. y dex.",
+      en: "The Music widget now listens through ListenBrainz instead of Last.fm, and the song playing shows its album cover. At the start of the month it used to say I hadn't played anything; now it admits it's still counting. My apps got their own addresses too: frostvale.erickdonado.com, otp., alacena. and dex. The ones on a free server warn you they can take a minute to wake up.",
+      es: "El widget de Música ahora escucha a través de ListenBrainz en vez de Last.fm, y la canción que suena muestra la portada del álbum. Al empezar el mes decía que no había escuchado nada; ahora admite que todavía está contando. Mis apps también estrenan dirección: frostvale.erickdonado.com, otp., alacena. y dex. Las que viven en un servidor gratis avisan que pueden tardar un minuto en despertar.",
     },
   },
   {

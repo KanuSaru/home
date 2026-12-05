@@ -2,7 +2,25 @@
 
 import type { L } from "./site";
 
-export type Line = { when: string | L; title: L; detail?: L; href?: string };
+export type Line = {
+  when: string | L;
+  title: L;
+  detail?: L;
+  href?: string;
+  // Extra links under the detail, e.g. npm and CI for a library.
+  links?: { label: L; href: string }[];
+  // Runs on Render's free plan: shows the "can take a minute to wake up" note.
+  sleeps?: boolean;
+};
+
+// npm and CI links for one of my npm packages (repo and package share the name).
+const pkg = (name: string): Line["links"] => [
+  { label: { en: "npm", es: "npm" }, href: `https://www.npmjs.com/package/${name}` },
+  {
+    label: { en: "tested on every push", es: "probada en cada push" },
+    href: `https://github.com/KanuSaru/${name}/actions/workflows/tests.yml`,
+  },
+];
 
 export const work = {
   title: { en: "Work", es: "Trabajo" },
@@ -220,6 +238,10 @@ export const work = {
 
   projects: {
     title: { en: "Projects", es: "Proyectos" },
+    sleeps: {
+      en: "Runs on a free server: the first visit can take up to a minute.",
+      es: "Corre en un servidor gratis: la primera visita puede tardar hasta un minuto.",
+    },
     lines: [
       {
         when: "2026",
@@ -229,6 +251,7 @@ export const work = {
           es: "Librería de código abierto: la Luna en su fase real como pixel art de 1 bit, a partir de los mapas de la NASA. En npm. Es la luna de este sitio.",
         },
         href: "https://github.com/KanuSaru/dither-moon",
+        links: pkg("dither-moon"),
       },
       {
         when: "2026",
@@ -238,6 +261,7 @@ export const work = {
           es: "Librería de código abierto: cualquier STL como pixel art de 1 bit que gira en la página, dibujado por un pequeño renderizador por software sin WebGL, más un CLI que reduce archivos CAD grandes. En npm. Es la Steam Deck de este sitio.",
         },
         href: "https://github.com/KanuSaru/dither-model",
+        links: pkg("dither-model"),
       },
       {
         when: "2026",
@@ -247,6 +271,7 @@ export const work = {
           es: "Librería de código abierto: un reproductor de música pequeño para sitios personales, con visualizador de 1 bit y una pestaña para una playlist. Un elemento web y un componente de React. En npm. Es el reproductor de este sitio.",
         },
         href: "https://github.com/KanuSaru/dither-player",
+        links: pkg("dither-player"),
       },
       {
         when: "2026",
@@ -256,6 +281,7 @@ export const work = {
           es: "Libro de visitas de código abierto para sitios personales: un backend serverless en Cloudflare Workers y D1 con verificación anti-bots, una página para aprobar mensajes y alertas por Discord y correo. Un elemento web y un componente de React. En npm. Es el libro de visitas de este sitio.",
         },
         href: "https://github.com/KanuSaru/leave-a-mark",
+        links: pkg("leave-a-mark"),
       },
       {
         when: "2026",
@@ -265,6 +291,7 @@ export const work = {
           es: "Verificador de enlaces de código abierto para sitios y Markdown: encuentra enlaces caídos, dice dónde está cada uno y abre un issue en GitHub una vez al mes. Un CLI sin dependencias. En npm. Revisa este sitio cada mes.",
         },
         href: "https://github.com/KanuSaru/still-breathing",
+        links: pkg("still-breathing"),
       },
       {
         when: "2026",
@@ -283,6 +310,7 @@ export const work = {
           es: "Una competencia anual de SQL de Navidad en el taller de Santa: quince retos cada diciembre, con tabla de posiciones en vivo, equipos, clases e insignias. Cada respuesta se revisa también con datos ocultos, y las incorrectas dicen qué falla sin revelar la solución. Puedes probar consultas en el navegador, incluso sin conexión. En inglés y español. FastAPI, Postgres en Neon, Render, GitHub Pages.",
         },
         href: "https://frostvale.erickdonado.com/",
+        sleeps: true,
       },
       {
         when: "2026",
@@ -292,6 +320,7 @@ export const work = {
           es: "Inicio de sesión en dos pasos con un código de un solo uso por correo, sesiones JWT revocables y límites de intentos que no se saltan falsificando el encabezado X-Forwarded-For. Pruebas de navegador con Playwright, Docker. FastAPI, SQLAlchemy.",
         },
         href: "https://otp.erickdonado.com/",
+        sleeps: true,
       },
       {
         when: "2026",
@@ -301,6 +330,7 @@ export const work = {
           es: "Lleva la cuenta de lo que hay en tu cocina y un LLM escribe una receta que usa solo eso, más básicos como sal y aceite. Nunca escribes el prompt: la app lo arma a partir de tu alacena. FastAPI, PostgreSQL, Groq, Docker.",
         },
         href: "https://alacena.erickdonado.com/",
+        sleeps: true,
       },
       {
         when: "2026",

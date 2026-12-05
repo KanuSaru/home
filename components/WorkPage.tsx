@@ -25,6 +25,16 @@ function Timeline({ lines }: { lines: Line[] }) {
               )}
             </p>
             {l.detail && <p className="small muted">{t(l.detail)}</p>}
+            {l.sleeps && <p className="fineprint">{t(work.projects.sleeps)}</p>}
+            {l.links && (
+              <p className="tl-links fineprint">
+                {l.links.map((k) => (
+                  <a key={k.href} href={k.href} target="_blank" rel="noopener noreferrer">
+                    {t(k.label)}
+                  </a>
+                ))}
+              </p>
+            )}
           </div>
         </li>
       ))}
