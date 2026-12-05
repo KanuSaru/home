@@ -8,6 +8,20 @@ export type Update = { date: string; text: L };
 
 export const updates: Update[] = [
   {
+    date: "2026-12-05",
+    text: {
+      en: "Frostvale SQL is open for December: fifteen Christmas SQL challenges, now with a warm-up, badges and a share card. On the Work page, my research links to its code and results (the U-Net now reaches 0.79 Dice), the publications link to their DOIs, and there are two new projects: alacena and render-proxy.",
+      es: "Frostvale SQL abrió para diciembre: quince retos de SQL navideños, ahora con calentamiento, insignias y una tarjeta para compartir. En la página de Trabajo, mi investigación enlaza a su código y resultados (el U-Net ya llega a 0.79 de Dice), las publicaciones enlazan a su DOI y hay dos proyectos nuevos: alacena y render-proxy.",
+    },
+  },
+  {
+    date: "2026-12-04",
+    text: {
+      en: "The Music widgets now read ListenBrainz instead of Last.fm, and show the album cover, from iTunes when ListenBrainz has none. Each web app also has its own address under erickdonado.com: frostvale., otp., alacena. and dex.",
+      es: "Los widgets de Música ahora leen ListenBrainz en vez de Last.fm, y muestran la portada del álbum, de iTunes cuando ListenBrainz no la tiene. Además, cada app web tiene su propia dirección en erickdonado.com: frostvale., otp., alacena. y dex.",
+    },
+  },
+  {
     date: "2026-11-26",
     text: {
       en: "A friend's scroll wheel died and he couldn't get around the site, so now there's a scrollbar: on a computer, move the mouse to the right edge and it appears. On phones, a Menu button opens the sidebar from the right, and my name and the language switch stay beside \u201cKanu\u201d. Oh, and the site finally has its own icon.",

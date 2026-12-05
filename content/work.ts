@@ -34,17 +34,19 @@ export const work = {
         when: "2024–26",
         title: { en: "Breast cancer segmentation", es: "Segmentación de cáncer de mama" },
         detail: {
-          en: "U-Net models that outline tumors in breast ultrasound images.",
-          es: "Modelos U-Net que delinean tumores en imágenes de ultrasonido de mama.",
+          en: "U-Net models that outline tumors in breast ultrasound images. Re-run on a held-out test set and improved from 0.65 to 0.79 Dice, on par with an nnU-Net baseline (0.77).",
+          es: "Modelos U-Net que delinean tumores en imágenes de ultrasonido de mama. El modelo se reevaluó con un conjunto de prueba separado y pasó de 0.65 a 0.79 de Dice, a la par de una línea base nnU-Net (0.77).",
         },
+        href: "https://github.com/KanuSaru/breast-ultrasound-unet",
       },
       {
         when: "2026",
         title: { en: "Bias in large language models", es: "Sesgos en modelos de lenguaje" },
         detail: {
-          en: "How LLMs represent Afro-Colombian people, across race and gender.",
-          es: "Cómo los LLM representan a las personas afrocolombianas, cruzando raza y género.",
+          en: "How LLMs represent Afro-Colombian people, across race and gender. An open audit that compares paired prompts differing only in the person, with a first run on gpt-oss-120b.",
+          es: "Cómo los LLM representan a las personas afrocolombianas, cruzando raza y género. Una auditoría abierta que compara prompts en pares que solo cambian a la persona, con una primera corrida en gpt-oss-120b.",
         },
+        href: "https://github.com/KanuSaru/afrocolombian-ai-bias",
       },
       {
         when: "2026",
@@ -82,6 +84,7 @@ export const work = {
           en: "Journal article, Publicaciones e Investigación, UNAD. Sole author.",
           es: "Artículo, revista Publicaciones e Investigación, UNAD. Autor único.",
         },
+        href: "https://doi.org/10.22490/25394088.10453",
       },
       {
         when: "2024",
@@ -93,6 +96,7 @@ export const work = {
           en: "Book chapter, first author, in Conectando puntos (Ediciones Universidad Simón Bolívar).",
           es: "Capítulo de libro, primer autor, en Conectando puntos (Ediciones Universidad Simón Bolívar).",
         },
+        href: "https://doi.org/10.17081/r.book.2025.01.16118",
       },
     ] as Line[],
   },
@@ -275,8 +279,8 @@ export const work = {
         when: "2026",
         title: { en: "Frostvale SQL", es: "Frostvale SQL" },
         detail: {
-          en: "A yearly Christmas SQL competition set in Santa's workshop: fifteen challenges every December, with a live leaderboard, teams and classes. In English and Spanish. FastAPI, Render, GitHub Pages.",
-          es: "Una competencia anual de SQL de Navidad en el taller de Santa: quince retos cada diciembre, con tabla de posiciones en vivo, equipos y clases. En inglés y español. FastAPI, Render, GitHub Pages.",
+          en: "A yearly Christmas SQL competition set in Santa's workshop: fifteen challenges every December, with a live leaderboard, teams, classes and badges. Every answer is also checked on a hidden dataset, and wrong ones say what's off without giving it away. You can try queries in the browser, even offline. In English and Spanish. FastAPI, Postgres on Neon, Render, GitHub Pages.",
+          es: "Una competencia anual de SQL de Navidad en el taller de Santa: quince retos cada diciembre, con tabla de posiciones en vivo, equipos, clases e insignias. Cada respuesta se revisa también con datos ocultos, y las incorrectas dicen qué falla sin revelar la solución. Puedes probar consultas en el navegador, incluso sin conexión. En inglés y español. FastAPI, Postgres en Neon, Render, GitHub Pages.",
         },
         href: "https://frostvale.erickdonado.com/",
       },
@@ -284,10 +288,28 @@ export const work = {
         when: "2026",
         title: { en: "OTP sign-in API", es: "API de inicio de sesión con OTP" },
         detail: {
-          en: "One-time codes by email and JWT sessions. FastAPI, SQLAlchemy.",
-          es: "Códigos de un solo uso por correo y sesiones JWT. FastAPI, SQLAlchemy.",
+          en: "Two-step sign-in with a one-time code by email, revocable JWT sessions and rate limits that a forged X-Forwarded-For header can't get around. Browser tests with Playwright, Docker. FastAPI, SQLAlchemy.",
+          es: "Inicio de sesión en dos pasos con un código de un solo uso por correo, sesiones JWT revocables y límites de intentos que no se saltan falsificando el encabezado X-Forwarded-For. Pruebas de navegador con Playwright, Docker. FastAPI, SQLAlchemy.",
         },
         href: "https://otp.erickdonado.com/",
+      },
+      {
+        when: "2026",
+        title: { en: "alacena", es: "alacena" },
+        detail: {
+          en: "Keep track of what's in your kitchen and an LLM writes a recipe that uses only that, plus basics like salt and oil. You never write the prompt: the app builds it from your pantry. FastAPI, PostgreSQL, Groq, Docker.",
+          es: "Lleva la cuenta de lo que hay en tu cocina y un LLM escribe una receta que usa solo eso, más básicos como sal y aceite. Nunca escribes el prompt: la app lo arma a partir de tu alacena. FastAPI, PostgreSQL, Groq, Docker.",
+        },
+        href: "https://alacena.erickdonado.com/",
+      },
+      {
+        when: "2026",
+        title: { en: "render-proxy", es: "render-proxy" },
+        detail: {
+          en: "A Cloudflare Worker that serves my Render apps from erickdonado.com subdomains, past the free plan's two-domain limit, and passes on each visitor's real IP so rate limits still work.",
+          es: "Un Cloudflare Worker que sirve mis apps de Render desde subdominios de erickdonado.com, sin el límite de dos dominios del plan gratis, y pasa la IP real de cada visitante para que los límites de intentos sigan funcionando.",
+        },
+        href: "https://github.com/KanuSaru/render-proxy",
       },
     ] as Line[],
   },
