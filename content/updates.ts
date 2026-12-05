@@ -10,8 +10,8 @@ export const updates: Update[] = [
   {
     date: "2026-12-05",
     text: {
-      en: "December is here, and with it Frostvale: if you've never written SQL, this year there's a warm-up, so no excuses. Meanwhile I gave the site a once-over: Last.fm now wants Pro to use its API, so the Music widget moved to ListenBrainz, picked up album covers on the way, and no longer says I haven't listened to anything at the start of the month. On the Work page there are new projects and, at last, links to my research.",
-      es: "Diciembre llegó, y con él Frostvale: si nunca has escrito SQL, este año hay un calentamiento, así que no hay excusa. Mientras tanto le di una vuelta al sitio: Last.fm ahora pide Pro para usar su API, así que el widget de Música se pasó a ListenBrainz, de paso ganó portadas y ya no dice que no he escuchado nada a principio de mes. En Trabajo hay proyectos nuevos y, por fin, enlaces a lo que investigo.",
+      en: "December is here, and with it Frostvale: if you've never written SQL, this year there's a warm-up, so no excuses. Meanwhile I gave the site a once-over: Last.fm now wants Pro to use its API, so the Music widget moved to ListenBrainz, picked up album covers on the way, and no longer says I haven't listened to anything at the start of the month. On the Work page there are new projects and, at last, links to my research. Oh, and my projects have their own addresses now, like frostvale.erickdonado.com.",
+      es: "Diciembre llegó, y con él Frostvale: si nunca has escrito SQL, este año hay un calentamiento, así que no hay excusa. Mientras tanto le di una vuelta al sitio: Last.fm ahora pide Pro para usar su API, así que el widget de Música se pasó a ListenBrainz, de paso ganó portadas y ya no dice que no he escuchado nada a principio de mes. En Trabajo hay proyectos nuevos y, por fin, enlaces a lo que investigo. Ah, y mis proyectos estrenan dirección propia, como frostvale.erickdonado.com.",
     },
   },
   {
