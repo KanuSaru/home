@@ -10,15 +10,8 @@ export const updates: Update[] = [
   {
     date: "2026-12-05",
     text: {
-      en: "Frostvale is back! Fifteen Christmas SQL puzzles, all December long, and this year you can join even if you've never written a query. I also went back to my breast cancer model, found out it wasn't as good as I thought, and fixed it. Oh, and there's a new toy on the Work page: tell it what's in your kitchen and it comes up with a recipe.",
-      es: "¡Volvió Frostvale! Quince acertijos de SQL navideños durante todo diciembre, y este año puedes entrar aunque nunca hayas escrito una consulta. También volví a mirar mi modelo de cáncer de mama, descubrí que no era tan bueno como creía y lo arreglé. Ah, y hay un juguete nuevo en la página de Trabajo: le dices qué hay en tu cocina y te inventa una receta.",
-    },
-  },
-  {
-    date: "2026-12-04",
-    text: {
-      en: "The Music widget shows album covers now. It also stopped telling everyone I hadn't listened to anything at the start of each month, which was never true. And my projects got their own addresses, like frostvale.erickdonado.com.",
-      es: "El widget de Música ahora muestra las portadas de los álbumes. Además, dejó de decirle a todo el mundo que no había escuchado nada al empezar cada mes, que nunca fue cierto. Y mis proyectos estrenan dirección propia, como frostvale.erickdonado.com.",
+      en: "December is here, and with it Frostvale: if you've never written SQL, this year there's a warm-up, so no excuses. Meanwhile I gave the site a once-over: Last.fm now wants Pro to use its API, so the Music widget moved to ListenBrainz, picked up album covers on the way, and no longer says I haven't listened to anything at the start of the month. On the Work page there are new projects and, at last, links to my research.",
+      es: "Diciembre llegó, y con él Frostvale: si nunca has escrito SQL, este año hay un calentamiento, así que no hay excusa. Mientras tanto le di una vuelta al sitio: Last.fm ahora pide Pro para usar su API, así que el widget de Música se pasó a ListenBrainz, de paso ganó portadas y ya no dice que no he escuchado nada a principio de mes. En Trabajo hay proyectos nuevos y, por fin, enlaces a lo que investigo.",
     },
   },
   {
@@ -43,17 +36,17 @@ export const updates: Update[] = [
     },
   },
   {
-    date: "2026-11-10",
+    date: "2026-11-09",
     text: {
-      en: "The journal is now a sealed envelope: solve the riddle, the wax seal breaks, and the entries read as handwritten letters. Also: the songs I've played most this month in the Music widget, and longer versions of the two notes for Learn ML.",
-      es: "El diario ahora es un sobre sellado: resuelve el acertijo, el sello de cera se rompe y las entradas se leen como cartas escritas a mano. Además: las canciones que más he escuchado este mes en el widget de Música y versiones más completas de las dos notas de Aprende ML.",
+      en: "The journal is now a sealed envelope: solve the riddle, the wax seal breaks, and the entries read as handwritten letters. Also: the songs I've played most this month in the Music widget, a new note on how to learn to code when AI can write it for you, and a longer one on maths.",
+      es: "El diario ahora es un sobre sellado: resuelve el acertijo, el sello de cera se rompe y las entradas se leen como cartas escritas a mano. Además: las canciones que más he escuchado este mes en el widget de Música una nota nueva sobre cómo aprender a programar cuando la IA puede hacerlo por ti, y una versión más completa de la de matemáticas.",
     },
   },
   {
     date: "2026-11-02",
     text: {
-      en: "Two new notes to read before Learn ML: why machine learning needs maths, and how to learn to code when AI can write it for you.",
-      es: "Dos notas nuevas para leer antes de Aprende ML: por qué el machine learning necesita matemáticas y cómo aprender a programar cuando la IA puede hacerlo por ti.",
+      en: "A new note to read before Learn ML: why machine learning needs maths.",
+      es: "Una nota nueva para leer antes de Aprende ML: por qué el machine learning necesita matemáticas.",
     },
   },
   {
