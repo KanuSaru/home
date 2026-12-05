@@ -7,19 +7,15 @@ export type Line = {
   title: L;
   detail?: L;
   href?: string;
-  // Extra links under the detail, e.g. npm and CI for a library.
+  // Extra links under the detail, e.g. npm for a library.
   links?: { label: L; href: string }[];
   // Runs on Render's free plan: shows the "can take a minute to wake up" note.
   sleeps?: boolean;
 };
 
-// npm and CI links for one of my npm packages (repo and package share the name).
+// The npm link for one of my packages (repo and package share the name).
 const pkg = (name: string): Line["links"] => [
   { label: { en: "npm", es: "npm" }, href: `https://www.npmjs.com/package/${name}` },
-  {
-    label: { en: "tested on every push", es: "probada en cada push" },
-    href: `https://github.com/KanuSaru/${name}/actions/workflows/tests.yml`,
-  },
 ];
 
 export const work = {
@@ -247,8 +243,8 @@ export const work = {
         when: "2026",
         title: { en: "dither-moon", es: "dither-moon" },
         detail: {
-          en: "Open-source library: the Moon at its real phase as 1-bit pixel art, from NASA's maps. On npm. It's the moon on this site.",
-          es: "Librería de código abierto: la Luna en su fase real como pixel art de 1 bit, a partir de los mapas de la NASA. En npm. Es la luna de este sitio.",
+          en: "Open-source library: the Moon at its real phase as 1-bit pixel art, from NASA's maps. It's the moon on this site.",
+          es: "Librería de código abierto: la Luna en su fase real como pixel art de 1 bit, a partir de los mapas de la NASA. Es la luna de este sitio.",
         },
         href: "https://github.com/KanuSaru/dither-moon",
         links: pkg("dither-moon"),
@@ -257,8 +253,8 @@ export const work = {
         when: "2026",
         title: { en: "dither-model", es: "dither-model" },
         detail: {
-          en: "Open-source library: any STL as 1-bit pixel art that turns on the page, drawn by a small software renderer with no WebGL, plus a CLI that shrinks big CAD files. On npm. It's the Steam Deck on this site.",
-          es: "Librería de código abierto: cualquier STL como pixel art de 1 bit que gira en la página, dibujado por un pequeño renderizador por software sin WebGL, más un CLI que reduce archivos CAD grandes. En npm. Es la Steam Deck de este sitio.",
+          en: "Open-source library: any STL as 1-bit pixel art that turns on the page, drawn by a small software renderer with no WebGL, plus a CLI that shrinks big CAD files. It's the Steam Deck on this site.",
+          es: "Librería de código abierto: cualquier STL como pixel art de 1 bit que gira en la página, dibujado por un pequeño renderizador por software sin WebGL, más un CLI que reduce archivos CAD grandes. Es la Steam Deck de este sitio.",
         },
         href: "https://github.com/KanuSaru/dither-model",
         links: pkg("dither-model"),
@@ -267,8 +263,8 @@ export const work = {
         when: "2026",
         title: { en: "dither-player", es: "dither-player" },
         detail: {
-          en: "Open-source library: a small music player for personal sites, with a 1-bit visualizer and a tab for a playlist. A custom element and a React component. On npm. It's the player on this site.",
-          es: "Librería de código abierto: un reproductor de música pequeño para sitios personales, con visualizador de 1 bit y una pestaña para una playlist. Un elemento web y un componente de React. En npm. Es el reproductor de este sitio.",
+          en: "Open-source library: a small music player for personal sites, with a 1-bit visualizer and a tab for a playlist. A custom element and a React component. It's the player on this site.",
+          es: "Librería de código abierto: un reproductor de música pequeño para sitios personales, con visualizador de 1 bit y una pestaña para una playlist. Un elemento web y un componente de React. Es el reproductor de este sitio.",
         },
         href: "https://github.com/KanuSaru/dither-player",
         links: pkg("dither-player"),
@@ -277,8 +273,8 @@ export const work = {
         when: "2026",
         title: { en: "leave-a-mark", es: "leave-a-mark" },
         detail: {
-          en: "Open-source guestbook for personal sites: a serverless backend on Cloudflare Workers and D1 with anti-bot checks, an admin page to approve messages, and Discord and email alerts. A custom element and a React component. On npm. It's the guestbook on this site.",
-          es: "Libro de visitas de código abierto para sitios personales: un backend serverless en Cloudflare Workers y D1 con verificación anti-bots, una página para aprobar mensajes y alertas por Discord y correo. Un elemento web y un componente de React. En npm. Es el libro de visitas de este sitio.",
+          en: "Open-source guestbook for personal sites: a serverless backend on Cloudflare Workers and D1 with anti-bot checks, an admin page to approve messages, and Discord and email alerts. A custom element and a React component. It's the guestbook on this site.",
+          es: "Libro de visitas de código abierto para sitios personales: un backend serverless en Cloudflare Workers y D1 con verificación anti-bots, una página para aprobar mensajes y alertas por Discord y correo. Un elemento web y un componente de React. Es el libro de visitas de este sitio.",
         },
         href: "https://github.com/KanuSaru/leave-a-mark",
         links: pkg("leave-a-mark"),
@@ -287,8 +283,8 @@ export const work = {
         when: "2026",
         title: { en: "still-breathing", es: "still-breathing" },
         detail: {
-          en: "Open-source link checker for built sites and Markdown: finds dead links, says where each one is, and opens a GitHub issue once a month. A CLI with no dependencies. On npm. It checks this site every month.",
-          es: "Verificador de enlaces de código abierto para sitios y Markdown: encuentra enlaces caídos, dice dónde está cada uno y abre un issue en GitHub una vez al mes. Un CLI sin dependencias. En npm. Revisa este sitio cada mes.",
+          en: "Open-source link checker for built sites and Markdown: finds dead links, says where each one is, and opens a GitHub issue once a month. A CLI with no dependencies. It checks this site every month.",
+          es: "Verificador de enlaces de código abierto para sitios y Markdown: encuentra enlaces caídos, dice dónde está cada uno y abre un issue en GitHub una vez al mes. Un CLI sin dependencias. Revisa este sitio cada mes.",
         },
         href: "https://github.com/KanuSaru/still-breathing",
         links: pkg("still-breathing"),
