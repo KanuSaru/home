@@ -3,6 +3,8 @@
 # Actions → Check links → Run workflow.
 #
 # It builds the site first, so it sees the links exactly as visitors do.
+# It reads only the HTML: the .txt files next.js writes beside each page repeat it, with
+# code blocks escaped. The long timeout gives the Render apps time to wake up.
 
 name: Check links
 
@@ -30,7 +32,7 @@ jobs:
       - name: Check the links
         id: check
         run: |
-          npx --yes still-breathing@1 out --markdown > report.md && echo "dead=false" >> "$GITHUB_OUTPUT" || echo "dead=true" >> "$GITHUB_OUTPUT"
+          npx --yes still-breathing@1 out --ext html --timeout 60 --markdown > report.md && echo "dead=false" >> "$GITHUB_OUTPUT" || echo "dead=true" >> "$GITHUB_OUTPUT"
           cat report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open or update the issue
