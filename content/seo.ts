@@ -9,58 +9,75 @@ export type SeoPage = "home" | "me" | "work" | "notes" | "learn" | "guestbook" |
 /** The name people search for comes first; Kanu is the alias. */
 export const siteName = "Erick Donado (Kanu)";
 
-export const pages: Record<SeoPage, { title: L; description: L }> = {
+/** What follows a page's own words in its title: the brand, last, after a pipe. */
+export const titleSuffix = " | Erick Donado";
+
+// Each page has a short `name` (for llms.txt and image captions) and the full `title` that
+// shows in search results, written out whole so its length is easy to see. Titles: the
+// words people search for first, the brand last (the home page, where the name is what
+// people search, starts with it), 50 to 60 characters (Google cuts anything
+// wider than about 600 pixels, and rewrites titles that are too short). Descriptions: 120
+// to 155 characters with the important part in the first 120, which is all phones show.
+export const pages: Record<SeoPage, { name: L; title: L; description: L }> = {
   home: {
-    title: { en: siteName, es: siteName },
+    name: { en: "Home", es: "Inicio" },
+    title: { en: `${siteName} | Machine learning researcher`, es: `${siteName} | Investigador en machine learning` },
     description: {
-      en: "Erick Donado (Kanu), a Systems Engineering student at Universidad Simón Bolívar in Barranquilla, Colombia, researching machine learning for medical imaging.",
+      en: "Erick Donado (Kanu), a Systems Engineering student at Universidad Simón Bolívar in Barranquilla, researching machine learning for medical imaging.",
       es: "Erick Donado (Kanu), estudiante de Ingeniería de Sistemas en la Universidad Simón Bolívar de Barranquilla, investiga machine learning en imágenes médicas.",
     },
   },
   me: {
-    title: { en: "Me", es: "Yo" },
+    name: { en: "Me", es: "Yo" },
+    title: { en: `About me: music, games, books and chess${titleSuffix}`, es: `Sobre mí: música, juegos, libros y ajedrez${titleSuffix}` },
     description: {
-      en: "Who Erick Donado is outside a CV: the music, games, books and art he loves, and the Steam Deck he does everything on.",
-      es: "Quién es Erick Donado por fuera de una hoja de vida: la música, los juegos, los libros y el arte que ama, y la Steam Deck en la que hace todo.",
+      en: "Who Erick Donado is outside a CV: the music, games and books he loves, his chess, and the Steam Deck he does everything on.",
+      es: "Quién es Erick Donado por fuera de una hoja de vida: la música, los juegos y los libros que ama, su ajedrez y la Steam Deck en la que hace todo.",
     },
   },
   work: {
-    title: { en: "Work", es: "Trabajo" },
+    name: { en: "Work", es: "Trabajo" },
+    title: { en: `ML research, publications, talks and CV${titleSuffix}`, es: `Investigación en ML, publicaciones y CV${titleSuffix}` },
     description: {
       en: "Erick Donado's research on breast cancer segmentation and bias in language models: publications, talks, teaching, projects and CVs.",
       es: "La investigación de Erick Donado en segmentación de cáncer de mama y sesgos en modelos de lenguaje: publicaciones, ponencias, docencia, proyectos y CV.",
     },
   },
   notes: {
-    title: { en: "Notes", es: "Notas" },
+    name: { en: "Notes", es: "Notas" },
+    title: { en: `Notes on machine learning and graphics${titleSuffix}`, es: `Notas sobre machine learning y gráficos${titleSuffix}` },
     description: {
-      en: "Erick Donado's academic notes on machine learning, graphics and systems, with an RSS feed.",
-      es: "Las notas académicas de Erick Donado sobre machine learning, gráficos y sistemas, con feed RSS.",
+      en: "Erick Donado's notes on machine learning, maths, graphics and learning to code, explained step by step without the jargon. Also as an RSS feed.",
+      es: "Las notas de Erick Donado sobre machine learning, matemáticas, gráficos y aprender a programar, explicadas paso a paso y sin jerga. También en RSS.",
     },
   },
   learn: {
-    title: { en: "Learn ML", es: "Aprende ML" },
+    name: { en: "Learn ML", es: "Aprende ML" },
+    title: { en: `Learn machine learning: a free roadmap${titleSuffix}`, es: `Aprende machine learning: una ruta gratis${titleSuffix}` },
     description: {
-      en: "A free, self-taught route into machine learning: maths, Python, data science, deep learning and LLMs, in order, with checklists that remember your progress.",
-      es: "Una ruta gratis y autodidacta hacia el machine learning: matemáticas, Python, ciencia de datos, deep learning y LLMs, en orden y guardando tu progreso.",
+      en: "A free, self-taught route into machine learning: maths, Python, data science, deep learning and LLMs, in order, with checklists that save your progress.",
+      es: "Una ruta gratis y autodidacta al machine learning: matemáticas, Python, ciencia de datos, deep learning y LLMs, en orden, con listas que guardan tu avance.",
     },
   },
   guestbook: {
-    title: { en: "Guestbook", es: "Libro de visitas" },
+    name: { en: "Guestbook", es: "Libro de visitas" },
+    title: { en: `Guestbook: leave a message or a link${titleSuffix}`, es: `Libro de visitas: deja un mensaje o un enlace${titleSuffix}` },
     description: {
-      en: "Leave a message on Erick Donado's guestbook.",
-      es: "Deja un mensaje en el libro de visitas de Erick Donado.",
+      en: "Sign Erick Donado's guestbook: leave a message, a hello or a link to your own site, and read what other visitors have written before you.",
+      es: "Firma el libro de visitas de Erick Donado: deja un mensaje, un saludo o el enlace a tu propio sitio, y lee lo que otros visitantes han escrito.",
     },
   },
   updates: {
-    title: { en: "Updates", es: "Cambios" },
+    name: { en: "Updates", es: "Cambios" },
+    title: { en: `Site updates: the newest changes first${titleSuffix}`, es: `Novedades del sitio: lo más reciente primero${titleSuffix}` },
     description: {
-      en: "Everything that has changed on Erick Donado's site, newest first.",
-      es: "Todo lo que ha cambiado en el sitio de Erick Donado, de lo más reciente a lo más antiguo.",
+      en: "Everything that has changed on Erick Donado's site, newest first: new pages, notes, features and projects, a short entry for each.",
+      es: "Todo lo que ha cambiado en el sitio de Erick Donado, de lo más reciente a lo más antiguo: páginas, notas, funciones y proyectos nuevos.",
     },
   },
   journal: {
-    title: { en: "Journal", es: "Diario" },
+    name: { en: "Journal", es: "Diario" },
+    title: { en: `Journal: a diary locked behind a riddle${titleSuffix}`, es: `Diario: entradas cerradas con un acertijo${titleSuffix}` },
     description: { en: "A journal locked behind a riddle. Solve it to read the entries.", es: "Un diario cerrado con un acertijo. Resuélvelo para leer las entradas." },
   },
 };

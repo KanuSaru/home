@@ -3,7 +3,7 @@
 // structured data (schema.org JSON-LD) that search engines and AI assistants read.
 
 import type { Metadata } from "next";
-import { pages, person, publications, siteName, type SeoPage } from "@/content/seo";
+import { pages, person, publications, siteName, titleSuffix, type SeoPage } from "@/content/seo";
 import { ogImage } from "@/lib/og";
 import type { Lang } from "@/lib/i18n";
 
@@ -38,8 +38,8 @@ export function pageMeta(page: SeoPage, lang: Lang): Metadata {
   const description = p.description[lang];
   const url = abs(pagePath(page, lang));
   return {
-    // the home page uses the full name as is; the others get ", Erick Donado" from the layout
-    title: page === "home" ? { absolute: title } : title,
+    // written out whole in content/seo.ts, brand included
+    title: { absolute: title },
     description,
     alternates: {
       canonical: url,
@@ -49,13 +49,13 @@ export function pageMeta(page: SeoPage, lang: Lang): Metadata {
     openGraph: {
       type: page === "me" ? "profile" : "website",
       siteName,
-      title: page === "home" ? title : `${title}, ${person.name}`,
+      title,
       description,
       url,
       locale: locale[lang],
       alternateLocale: locale[lang === "en" ? "es" : "en"],
       // a page's own image if scripts/og.mjs drew one (og/learn.png), or the site's
-      images: ogImage(`og/${page}.png`, title) ?? ogImage("og/site.png", siteName),
+      images: ogImage(`og/${page}.png`, p.name[lang]) ?? ogImage("og/site.png", siteName),
     },
     ...(page === "journal" ? { robots: { index: false, follow: false } } : {}),
   };
@@ -180,8 +180,11 @@ export function noteMeta(note: NoteLike, lang: Lang): Metadata {
   const shown = (own ? lang : note.versions.en ? "en" : "es") as Lang;
   const v = note.versions[shown]!;
   const both = !!(note.versions.en && note.versions.es);
+  // the brand goes after the note's title only while the whole stays within 60 characters,
+  // the most search results show; a longer title keeps the words people search for instead
+  const branded = v.title + titleSuffix;
   return {
-    title: v.title,
+    title: { absolute: branded.length <= 60 ? branded : v.title },
     description: v.description || v.summary,
     alternates: {
       canonical: abs(notePath(note.slug, shown)),

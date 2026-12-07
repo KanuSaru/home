@@ -98,7 +98,7 @@ title: Mi nota
 date: 2026-11-15
 tags: machine learning, c
 summary: Una o dos frases para la lista de notas.
-description: Opcional, hasta 160 caracteres, para los resultados de búsqueda (por defecto, el summary).
+description: Opcional, de 120 a 155 caracteres, para los resultados de búsqueda (por defecto, el summary).
 ---
 ```
 
@@ -212,8 +212,11 @@ propósito).
 
 ## Buscadores y asistentes de IA
 
-Lo que leen está en `content/seo.ts`: el título y la descripción de cada página (escritos
-para los resultados de búsqueda, de 25 a 160 caracteres), los datos sobre mí para los datos
+Lo que leen está en `content/seo.ts`: el título y la descripción de cada página, escritos
+para los resultados de búsqueda (títulos de 50 a 60 caracteres, primero las palabras que
+se buscan y al final `| Erick Donado`, salvo en la página de inicio; una nota lo lleva solo
+si aún cabe en 60; descripciones de 120 a 155 caracteres, lo importante
+primero), los datos sobre mí para los datos
 estructurados y mis perfiles en otros sitios. `lib/seo.tsx` los convierte en metadatos y
 datos de schema.org. Cada compilación también escribe `sitemap.xml`, `robots.txt` y
 `llms.txt`.

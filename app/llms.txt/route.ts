@@ -10,7 +10,7 @@ export const dynamic = "force-static";
 
 export function GET() {
   const notes = getNotes();
-  const link = (page: SeoPage) => `- [${page === "home" ? "Home" : pages[page].title.en}](${abs(pagePath(page, "en"))}): ${pages[page].description.en}`;
+  const link = (page: SeoPage) => `- [${pages[page].name.en}](${abs(pagePath(page, "en"))}): ${pages[page].description.en}`;
 
   const text = `# ${person.name} (Kanu)
 

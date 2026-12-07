@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Archivo, Caveat, Jacquard_24, VT323 } from "next/font/google";
 import { config } from "@/content/site";
-import { pages, person, siteName, verification } from "@/content/seo";
+import { pages, person, siteName, titleSuffix, verification } from "@/content/seo";
 import { SITE } from "@/lib/seo";
 import { LangProvider } from "@/lib/i18n";
 import { Shell } from "@/components/Shell";
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "https://erickdonado.com"),
   // lets search engines show a big preview image (Google Discover, for example)
   robots: { "max-image-preview": "large" },
-  title: { default: siteName, template: `%s, ${person.name}` },
+  title: { default: siteName, template: `%s${titleSuffix}` },
   description: pages.home.description.en,
   applicationName: siteName,
   authors: [{ name: person.name, url: SITE + "/" }],

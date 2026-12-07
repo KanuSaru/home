@@ -93,7 +93,7 @@ title: My note
 date: 2026-11-15
 tags: machine learning, c
 summary: One or two sentences for the list of notes.
-description: Optional, up to 160 characters, for search results (default: the summary).
+description: Optional, 120 to 155 characters, for search results (default: the summary).
 ---
 ```
 
@@ -199,8 +199,9 @@ pages exist (`scripts/indexnow.mjs`; the key file in `public/` is public on purp
 
 ## Search engines and AI assistants
 
-What they read lives in `content/seo.ts`: each page's title and description (written for
-search results, between 25 and 160 characters), the facts about me for the structured
+What they read lives in `content/seo.ts`: each page's title and description, written for
+search results (titles of 50 to 60 characters, search words first and `| Erick Donado`
+last, except on the home page; a note keeps the suffix only if it still fits in 60; descriptions of 120 to 155 characters, the important part first), the facts about me for the structured
 data, and my profiles elsewhere. `lib/seo.tsx` turns it into metadata and schema.org data.
 Each build also writes `sitemap.xml`, `robots.txt` and `llms.txt`.
 
