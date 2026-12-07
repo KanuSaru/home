@@ -428,6 +428,12 @@ main {
   text-wrap: balance;
 }
 
+/* When .panel-title wraps a heading plus a tag, the heading keeps its look. */
+.panel-title > h2 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 .widget {
   border: 1px solid var(--rule);
   background: var(--panel);

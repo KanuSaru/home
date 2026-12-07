@@ -298,6 +298,7 @@ export const me = {
   hello: {
     title: { en: "Hi, I'm Kanu", es: "Hola, soy Kanu" },
     pronouns: { en: "he/him", es: "él" },
+    pronounsLabel: { en: "pronouns", es: "pronombres" },
     paras: [
       {
         en: "Kanu is my nickname. On diplomas, papers and paperwork I'm Erick Fabián Donado Fonseca; here, Kanu is fine. KanuSaru came from words I heard in other languages at some point and thought sounded good.",

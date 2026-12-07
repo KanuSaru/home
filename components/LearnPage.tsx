@@ -566,7 +566,7 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
 
         <section className="panel wide learn-progress">
           <h2 className="panel-title">
-            {t(learn.progress.title)}
+            {t(learn.progress.title)}{" "}
             <span className="tag">{label}</span>
           </h2>
           <Cells d={finished} n={total} label={label} />

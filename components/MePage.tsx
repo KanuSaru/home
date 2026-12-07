@@ -11,20 +11,34 @@ const DECK_SCREEN: [number, number, number, number, number, number][] = [[-87, -
 function Panel({
   title,
   tag,
+  tagLabel,
   className,
   children,
 }: {
   title: string;
   tag?: string;
+  /** Read aloud and indexed before the tag, e.g. "pronouns: he/him". */
+  tagLabel?: string;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <section className={`panel ${className ?? ""}`}>
-      <h2 className="panel-title">
-        {title}
-        {tag && <span className="tag">{tag}</span>}
-      </h2>
+      {/* The tag (pronouns) sits beside the heading, not inside it, with a real
+          space and a hidden label. Glued inside the <h2>, crawlers and AI
+          summaries read "Hola, soy Kanu" + "él" as the name "Kanuél". */}
+      <div className="panel-title">
+        <h2>{title}</h2>
+        {tag && (
+          <>
+            {" "}
+            <span className="tag" data-nosnippet>
+              {tagLabel && <span className="sr-only">{tagLabel}: </span>}
+              {tag}
+            </span>
+          </>
+        )}
+      </div>
       {children}
     </section>
   );
@@ -61,7 +75,7 @@ export function MePage() {
       </header>
 
       <div className="mosaic">
-        <Panel title={t(me.hello.title)} tag={t(me.hello.pronouns)} className="wide">
+        <Panel title={t(me.hello.title)} tag={t(me.hello.pronouns)} tagLabel={t(me.hello.pronounsLabel)} className="wide">
           {me.hello.paras.map((p) => (
             <p key={p.en.slice(0, 20)}>{t(p)}</p>
           ))}
