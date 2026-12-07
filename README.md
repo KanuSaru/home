@@ -78,7 +78,8 @@ Valve's official CAD, simplified, under Valve's license (CC BY-NC-SA 4.0, see
 ### Work
 
 The texts and projects are in `content/work.ts`. The CV buttons download the PDFs in
-`public/cv/`: to update a CV, replace the file with one of the same name. My publications
+`public/cv/`, built by `scripts/cv.py` (Python and ReportLab; the text is in the script
+and its header says how to run it). Keep both CVs at two pages. My publications
 also go into the structured data from `publications` in `content/seo.ts`.
 
 ### Notes

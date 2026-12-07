@@ -82,7 +82,8 @@ otro STL: `npx dither-model cosa.stl -o public/models/cosa.json`.
 ### Trabajo
 
 Los textos y los proyectos están en `content/work.ts`. Los botones de CV descargan los PDF
-de `public/cv/`: para actualizar un CV, reemplaza el archivo por otro con el mismo nombre.
+de `public/cv/`, generados por `scripts/cv.py` (Python y ReportLab; el texto está en el script
+y su encabezado explica cómo correrlo). Deja los dos CV en dos páginas.
 Mis publicaciones también van a los datos estructurados, desde `publications` en
 `content/seo.ts`.
 
