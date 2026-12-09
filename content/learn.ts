@@ -494,6 +494,7 @@ export const phases: Phase[] = [
           r("Kaggle Learn: Data Visualization", "https://www.kaggle.com/learn/data-visualization", "course", "Which plot to reach for and how to make it.", "Qué gráfica usar y cómo hacerla.", true),
           r("Python Data Science Handbook", "https://jakevdp.github.io/PythonDataScienceHandbook/", "book", "Full book online. Chapters 3 and 4 are the EDA core.", "El libro completo en línea. Los capítulos 3 y 4 son el núcleo de la exploración.", false, 3),
           r("Seaborn: official tutorial", "https://seaborn.pydata.org/tutorial.html", "docs", "Statistical plots in one line each.", "Gráficas estadísticas en una línea cada una.", false, 2),
+          r("StatQuest with Josh Starmer", "https://www.youtube.com/c/joshstarmer", "video", "Short videos on the statistics behind what your plots show.", "Videos cortos sobre la estadística detrás de lo que muestran tus gráficas.", false, 2),
         ],
       },
       {
