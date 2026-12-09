@@ -7,15 +7,41 @@ import type { L } from "./site";
 export type ResType = "course" | "video" | "docs" | "practice" | "book" | "read" | "tool";
 // level: 1 essential (the main path), 2 reinforcement (another take or more practice), 3 go deeper (beyond what the route needs)
 export type Level = 1 | 2 | 3;
-export type Resource = { name: string; url: string; type: ResType; desc: L; start?: boolean; level: Level };
+// n: the item's slot, which is what visitors' progress is saved under. See "Slots" at the bottom of the file.
+export type Resource = { n: number; name: string; url: string; type: ResType; desc: L; start?: boolean; level: Level };
+export type Check = L & { n: number };
 export type Term = { term: L; def: L };
-export type Module = { id: string; title: L; chips: { label: L; key?: boolean }[]; idea: L; body?: L; terms?: Term[]; res: Resource[] };
-export type Phase = { id: string; n: string; title: L; short: L; when: L; time: L; check: L[]; lead: L; meta: L[]; extra?: "maths" | "ai"; build: L; modules: Module[] };
+export type Module = {
+  id: string;
+  title: L;
+  chips: { label: L; key?: boolean }[];
+  idea: L;
+  body?: L;
+  terms?: Term[];
+  res: Resource[];
+  retired?: number[]; // slots of resources taken out, never to be given again
+};
+export type Phase = {
+  id: string;
+  n: string;
+  title: L;
+  short: L;
+  when: L;
+  time: L;
+  check: Check[];
+  retiredChecks?: number[];
+  lead: L;
+  meta: L[];
+  extra?: "maths" | "ai";
+  build: L;
+  modules: Module[];
+};
 
 const KA = "https://www.khanacademy.org/math/";
 
-// r(name, url, type, English, Spanish, start here?, level). Without a level it's essential.
-const r = (name: string, url: string, type: ResType, en: string, es: string, start = false, level: Level = 1): Resource => ({
+// r(slot, name, url, type, English, Spanish, start here?, level). Without a level it's essential.
+const r = (n: number, name: string, url: string, type: ResType, en: string, es: string, start = false, level: Level = 1): Resource => ({
+  n,
   name,
   url,
   type,
@@ -60,7 +86,7 @@ export const learn = {
   },
   progress: {
     title: { en: "Your progress", es: "Tu progreso" },
-    count: { en: "{d} of {n} essentials done", es: "{d} de {n} esenciales listos" },
+    count: { en: "{d} of {n} essential steps done", es: "{d} de {n} pasos esenciales listos" },
     extras: { en: "Extras: {d} of {n}", es: "Extras: {d} de {n}" },
     next: { en: "Up next", es: "Lo que sigue" },
     allDone: { en: "Every essential ticked off. Go build something.", es: "Todos los esenciales marcados. Ahora a construir algo." },
@@ -69,6 +95,8 @@ export const learn = {
     reset: { en: "Reset progress", es: "Borrar progreso" },
     confirm: { en: "Click again to erase", es: "Clic otra vez para borrar" },
     none: { en: "Nothing matches that search.", es: "Nada coincide con esa búsqueda." },
+    found: { en: "{n} modules match", es: "{n} módulos coinciden" },
+    found1: { en: "1 module matches", es: "1 módulo coincide" },
     modules: { en: "{n} modules", es: "{n} módulos" },
   },
   // every resource has one of three levels; the progress bar counts the essentials
@@ -93,7 +121,7 @@ export const learn = {
   route: { en: "The route", es: "La ruta" },
   // times are estimates for about an hour a day; phases 01 and 02 run at the same time
   pace: {
-    total: { en: "About 11 to 16 months in all, at an hour a day.", es: "Unos 11 a 16 meses en total, a una hora diaria." },
+    total: { en: "About 12 to 17 months in all, at an hour a day.", es: "Unos 12 a 17 meses en total, a una hora diaria." },
     note: { en: "Estimates, not deadlines. Go at your own pace.", es: "Son estimados, no plazos. Ve a tu ritmo." },
     perDay: { en: "at 1 h a day", es: "a 1 h diaria" },
   },
@@ -136,7 +164,7 @@ export const learn = {
   },
   // when the links and the order were last checked by hand (YYYY-MM-DD)
   reviewed: {
-    date: "2026-11-13",
+    date: "2026-12-09",
     label: { en: "Last reviewed {d}.", es: "Revisado por última vez el {d}." },
     report: { en: "Found a dead link or something out of date?", es: "¿Encontraste un enlace caído o algo desactualizado?" },
     guestbook: { en: "Tell me in the guestbook", es: "Avísame en el libro de visitas" },
@@ -154,8 +182,8 @@ export const learn = {
       {
         title: { en: "Build from day one", es: "Construye desde el día uno" },
         text: {
-          en: "Each phase ends with a small project. Finishing small things teaches more than starting another course.",
-          es: "Cada fase termina con un proyecto pequeño. Terminar cosas pequeñas enseña más que empezar otro curso.",
+          en: "Each phase ends with a small project, and it counts toward your progress like any essential. Finishing small things teaches more than starting another course.",
+          es: "Cada fase termina con un proyecto pequeño, y cuenta para tu progreso como cualquier esencial. Terminar cosas pequeñas enseña más que empezar otro curso.",
         },
       },
     ],
@@ -168,6 +196,12 @@ export const learn = {
     step: { en: "Step {n}", es: "Paso {n}" },
     start: { en: "start here", es: "empieza aquí" },
     build: { en: "Build this", es: "Construye esto" },
+    project: { en: "Project", es: "Proyecto" },
+    buildNote: {
+      en: "It counts toward your progress. Tick it when it works, not when it's perfect.",
+      es: "Cuenta para tu progreso. Márcalo cuando funcione, no cuando esté perfecto.",
+    },
+    inside: { en: "Modules in this phase", es: "Módulos de esta fase" },
     types: {
       course: { en: "course", es: "curso" },
       video: { en: "video", es: "video" },
@@ -181,8 +215,8 @@ export const learn = {
   maths: {
     weightsTitle: { en: "How much of each you need", es: "Cuánto necesitas de cada una" },
     weights: [
-      { label: { en: "Statistics ~½", es: "Estadística ~½" }, share: 50 },
-      { label: { en: "Linear algebra ~⅓", es: "Álgebra lineal ~⅓" }, share: 33 },
+      { label: { en: "Statistics · 1/2", es: "Estadística · 1/2" }, share: 50 },
+      { label: { en: "Linear algebra · 1/3", es: "Álgebra lineal · 1/3" }, share: 33 },
       { label: { en: "Calculus", es: "Cálculo" }, share: 17 },
     ],
     climbTitle: { en: "The Khan Academy climb", es: "La escalada en Khan Academy" },
@@ -246,10 +280,10 @@ export const phases: Phase[] = [
     when: { en: "Runs with Phase 02", es: "Va junto con la Fase 02" },
     time: { en: "4 to 6 months", es: "4 a 6 meses" },
     check: [
-      { en: "I can read a formula with a Σ out loud, as steps.", es: "Puedo leer en voz alta una fórmula con Σ, como pasos." },
-      { en: "I can say when the mean misleads and the median doesn't.", es: "Puedo decir cuándo el promedio engaña y la mediana no." },
-      { en: "I can multiply two small matrices by hand and say what shapes they need.", es: "Puedo multiplicar a mano dos matrices pequeñas y decir qué dimensiones necesitan." },
-      { en: "I can explain what a derivative tells me, without looking it up.", es: "Puedo explicar qué me dice una derivada, sin buscarlo." },
+      { n: 0, en: "I can read a formula with a Σ out loud, as steps.", es: "Puedo leer en voz alta una fórmula con Σ, como pasos." },
+      { n: 1, en: "I can say when the mean misleads and the median doesn't.", es: "Puedo decir cuándo el promedio engaña y la mediana no." },
+      { n: 2, en: "I can multiply two small matrices by hand and say what shapes they need.", es: "Puedo multiplicar a mano dos matrices pequeñas y decir qué dimensiones necesitan." },
+      { n: 3, en: "I can explain what a derivative tells me, without looking it up.", es: "Puedo explicar qué me dice una derivada, sin buscarlo." },
     ],
     lead: {
       en: "Three tracks you run at the same time, not one after another. Khan Academy is the backbone because it starts gently and fills gaps as you go.",
@@ -278,8 +312,8 @@ export const phases: Phase[] = [
           es: "Las mates más usadas en ML y las que más se saltan los principiantes: describir datos, ponerle número a la incertidumbre y distinguir un patrón real del ruido. Empiézala junto con Álgebra 2.",
         },
         res: [
-          r("Khan Academy: Statistics & Probability", KA + "statistics-probability", "course", "Bottom-up, the natural place to begin.", "Desde cero, el lugar natural para empezar.", true),
-          r("StatQuest with Josh Starmer", "https://www.youtube.com/c/joshstarmer", "video", "Stats and ML with clear visuals and humour. Good entry point if equations put you off.", "Estadística y ML con visuales claros y humor. Buena entrada si las ecuaciones te espantan.", false, 2),
+          r(0, "Khan Academy: Statistics & Probability", KA + "statistics-probability", "course", "Bottom-up, the natural place to begin.", "Desde cero, el lugar natural para empezar.", true),
+          r(1, "StatQuest with Josh Starmer", "https://www.youtube.com/c/joshstarmer", "video", "Stats and ML with clear visuals and humour. Good entry point if equations put you off.", "Estadística y ML con visuales claros y humor. Buena entrada si las ecuaciones te espantan.", false, 2),
         ],
       },
       {
@@ -295,8 +329,8 @@ export const phases: Phase[] = [
           es: "Los datos se guardan como cuadrículas de números, así que este es el idioma con el que todo modelo mueve datos. Métela junto a Cálculo 1.",
         },
         res: [
-          r("Khan Academy: Linear Algebra", KA + "linear-algebra", "course", "The full grounding, slow and with exercises.", "La base completa, despacio y con ejercicios."),
-          r("3Blue1Brown: Essence of Linear Algebra", "https://www.3blue1brown.com/topics/linear-algebra", "video", "Watch for the intuition; practise the mechanics on Khan.", "Míralo por la intuición; practica la mecánica en Khan.", false, 2),
+          r(0, "Khan Academy: Linear Algebra", KA + "linear-algebra", "course", "The full grounding, slow and with exercises.", "La base completa, despacio y con ejercicios."),
+          r(1, "3Blue1Brown: Essence of Linear Algebra", "https://www.3blue1brown.com/topics/linear-algebra", "video", "Watch for the intuition; practise the mechanics on Khan.", "Míralo por la intuición; practica la mecánica en Khan.", false, 2),
         ],
       },
       {
@@ -312,9 +346,9 @@ export const phases: Phase[] = [
           es: "No dejes que se coma tu horario. Necesitas la idea central de derivadas y gradientes, no todas las técnicas de integración. Sube precálculo, luego Cálculo 1, luego Cálculo 2.",
         },
         res: [
-          r("Khan Academy: Pre-calculus", KA + "precalculus", "course", "The bridge step. Do it before Calculus 1.", "El paso puente. Hazlo antes de Cálculo 1."),
-          r("Khan Academy: Calculus 1", KA + "calculus-1", "course", "Derivatives and rates of change, the part that matters most.", "Derivadas y razones de cambio, la parte que más importa."),
-          r("3Blue1Brown: Essence of Calculus", "https://www.3blue1brown.com/topics/calculus", "video", "Makes derivatives feel obvious.", "Hace que las derivadas se sientan obvias.", false, 2),
+          r(0, "Khan Academy: Pre-calculus", KA + "precalculus", "course", "The bridge step. Do it before Calculus 1.", "El paso puente. Hazlo antes de Cálculo 1."),
+          r(1, "Khan Academy: Calculus 1", KA + "calculus-1", "course", "Derivatives and rates of change, the part that matters most.", "Derivadas y razones de cambio, la parte que más importa."),
+          r(2, "3Blue1Brown: Essence of Calculus", "https://www.3blue1brown.com/topics/calculus", "video", "Makes derivatives feel obvious.", "Hace que las derivadas se sientan obvias.", false, 2),
         ],
       },
     ],
@@ -327,10 +361,11 @@ export const phases: Phase[] = [
     when: { en: "Runs with Phase 01", es: "Va junto con la Fase 01" },
     time: { en: "2 to 3 months", es: "2 a 3 meses" },
     check: [
-      { en: "I can write a small program from an empty file, without a tutorial open.", es: "Puedo escribir un programa pequeño desde un archivo vacío, sin un tutorial abierto." },
-      { en: "I can read an error message and find the line it's about.", es: "Puedo leer un mensaje de error y encontrar la línea de la que habla." },
-      { en: "I can explain every line of my last project out loud.", es: "Puedo explicar en voz alta cada línea de mi último proyecto." },
-      { en: "I can save my work with Git and go back to a version that worked.", es: "Puedo guardar mi trabajo con Git y volver a una versión que funcionaba." },
+      { n: 0, en: "I can write a small program from an empty file, without a tutorial open.", es: "Puedo escribir un programa pequeño desde un archivo vacío, sin un tutorial abierto." },
+      { n: 1, en: "I can read an error message and find the line it's about.", es: "Puedo leer un mensaje de error y encontrar la línea de la que habla." },
+      { n: 2, en: "I can explain every line of my last project out loud.", es: "Puedo explicar en voz alta cada línea de mi último proyecto." },
+      { n: 3, en: "I can save my work with Git and go back to a version that worked.", es: "Puedo guardar mi trabajo con Git y volver a una versión que funcionaba." },
+      { n: 4, en: "I can make a virtual environment for a project, install a package in it and run a notebook with it.", es: "Puedo crear un entorno virtual para un proyecto, instalar un paquete en él y correr un notebook con ese entorno." },
     ],
     lead: {
       en: "Maths without code is theory you can't test, and code without maths is copying what you don't understand. The goal isn't software engineering: write a script, read someone else's, and fix your own without panic. Python is all you need.",
@@ -365,10 +400,10 @@ export const phases: Phase[] = [
           t("Data structures", "Lists, dictionaries, sets. The right container removes a lot of problems.", "Estructuras de datos", "Listas, diccionarios, conjuntos. El contenedor correcto elimina muchos problemas."),
         ],
         res: [
-          r("W3Schools: Python", "https://www.w3schools.com/python/", "course", "Run code in the browser as you read. The gentlest start.", "Corre código en el navegador mientras lees. El inicio más suave."),
-          r("Harvard CS50P: Intro to Python", "https://cs50.harvard.edu/python/", "course", "A real university course with proper problem sets. The most solid option.", "Un curso universitario de verdad, con buenos talleres. La opción más sólida.", false, 2),
-          r("Automate the Boring Stuff", "https://automatetheboringstuff.com/", "book", "Teaches Python by automating useful chores.", "Enseña Python automatizando tareas útiles.", false, 2),
-          r("The official Python tutorial", "https://docs.python.org/3/tutorial/", "docs", "Dry but correct. Best as a reference once you've started.", "Seco pero correcto. Mejor como referencia cuando ya empezaste.", false, 3),
+          r(0, "W3Schools: Python", "https://www.w3schools.com/python/", "course", "Run code in the browser as you read. The gentlest start.", "Corre código en el navegador mientras lees. El inicio más suave."),
+          r(1, "Harvard CS50P: Intro to Python", "https://cs50.harvard.edu/python/", "course", "A real university course with proper problem sets. The most solid option.", "Un curso universitario de verdad, con buenos talleres. La opción más sólida.", false, 2),
+          r(2, "Automate the Boring Stuff", "https://automatetheboringstuff.com/", "book", "Teaches Python by automating useful chores.", "Enseña Python automatizando tareas útiles.", false, 2),
+          r(3, "The official Python tutorial", "https://docs.python.org/3/tutorial/", "docs", "Dry but correct. Best as a reference once you've started.", "Seco pero correcto. Mejor como referencia cuando ya empezaste.", false, 3),
         ],
       },
       {
@@ -390,9 +425,9 @@ export const phases: Phase[] = [
           t("Rubber duck", "Explain the code line by line out loud. You'll often catch the bug mid-sentence.", "El patito de goma", "Explica el código línea por línea en voz alta. Muchas veces encuentras el error a mitad de frase."),
         ],
         res: [
-          r("Python Tutor", "https://pythontutor.com/", "tool", "Watch your code run line by line with memory drawn out.", "Mira tu código correr línea por línea, con la memoria dibujada."),
-          r("Exercism: Python track", "https://exercism.org/tracks/python", "practice", "Hundreds of small exercises with mentor feedback.", "Cientos de ejercicios cortos con retroalimentación de mentores."),
-          r("Codewars", "https://www.codewars.com/", "practice", "Short ranked puzzles. Ten minutes a day beats a weekend binge.", "Retos cortos con ranking. Diez minutos al día le ganan a un maratón de fin de semana.", false, 2),
+          r(0, "Python Tutor", "https://pythontutor.com/", "tool", "Watch your code run line by line with memory drawn out.", "Mira tu código correr línea por línea, con la memoria dibujada."),
+          r(1, "Exercism: Python track", "https://exercism.org/tracks/python", "practice", "Hundreds of small exercises with mentor feedback.", "Cientos de ejercicios cortos con retroalimentación de mentores."),
+          r(2, "Codewars", "https://www.codewars.com/", "practice", "Short ranked puzzles. Ten minutes a day beats a weekend binge.", "Retos cortos con ranking. Diez minutos al día le ganan a un maratón de fin de semana.", false, 2),
         ],
       },
       {
@@ -408,9 +443,34 @@ export const phases: Phase[] = [
           es: "Ningún curso lo enseña y todo trabajo lo da por sentado. La terminal es cómo corres las cosas; GitHub guarda tus fotos y de paso es tu portafolio.",
         },
         res: [
-          r("MIT: The Missing Semester", "https://missing.csail.mit.edu/", "course", "Shell, editors, Git and tooling. Exactly the gap other courses leave.", "Shell, editores, Git y herramientas. Justo el vacío que dejan otros cursos.", false, 2),
-          r("Learn Git Branching", "https://learngitbranching.js.org/", "practice", "Visual, interactive Git. Branches click in an afternoon.", "Git visual e interactivo. Las ramas se entienden en una tarde."),
-          r("GitHub Skills", "https://skills.github.com/", "practice", "Short guided exercises inside real repositories.", "Ejercicios guiados cortos dentro de repositorios reales."),
+          r(0, "MIT: The Missing Semester", "https://missing.csail.mit.edu/", "course", "Shell, editors, Git and tooling. Exactly the gap other courses leave.", "Shell, editores, Git y herramientas. Justo el vacío que dejan otros cursos.", false, 2),
+          r(1, "Learn Git Branching", "https://learngitbranching.js.org/", "practice", "Visual, interactive Git. Branches click in an afternoon.", "Git visual e interactivo. Las ramas se entienden en una tarde."),
+          r(2, "GitHub Skills", "https://skills.github.com/", "practice", "Short guided exercises inside real repositories.", "Ejercicios guiados cortos dentro de repositorios reales."),
+        ],
+      },
+      {
+        id: "setup",
+        title: { en: "Notebooks & environments", es: "Notebooks y entornos" },
+        chips: [c("Tooling", "Herramientas")],
+        idea: {
+          en: "A notebook mixes code, results and notes on one page. A virtual environment gives each project its own Python and its own packages.",
+          es: "Un notebook mezcla código, resultados y notas en una sola página. Un entorno virtual le da a cada proyecto su propio Python y sus propios paquetes.",
+        },
+        body: {
+          en: "Start in Colab: there's nothing to install, and it's where most ML tutorials run. Move to your own computer once your projects outlive a notebook, and give each one its own environment, so installing a package for one never breaks another.",
+          es: "Empieza en Colab: no hay nada que instalar y es donde corren casi todos los tutoriales de ML. Pásate a tu computador cuando tus proyectos duren más que un notebook, y dale a cada uno su propio entorno, para que instalar un paquete en uno nunca rompa otro.",
+        },
+        terms: [
+          t("Notebook", "Cells of code you run one at a time, with the output right underneath.", "Notebook", "Celdas de código que corres una por una, con el resultado justo debajo."),
+          t("Kernel", "The Python behind a notebook. It remembers every cell in the order you ran them, so restart it and run everything before you trust a result.", "Kernel", "El Python detrás del notebook. Recuerda cada celda en el orden en que las corriste, así que reinícialo y córrelo todo antes de confiar en un resultado."),
+          t("Virtual environment", "A folder with its own Python and packages, one per project.", "Entorno virtual", "Una carpeta con su propio Python y sus paquetes, una por proyecto."),
+          t("Dependencies", "The packages a project needs, written down with their versions so anyone can rebuild it.", "Dependencias", "Los paquetes que necesita un proyecto, anotados con sus versiones para que cualquiera pueda reconstruirlo."),
+        ],
+        res: [
+          r(0, "Google Colab", "https://colab.research.google.com/", "tool", "Free notebooks in the browser, GPU included. Open the welcome notebook and run every cell.", "Notebooks gratis en el navegador, con GPU incluida. Abre el notebook de bienvenida y corre cada celda.", true),
+          r(1, "Python Packaging: pip and virtual environments", "https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/", "docs", "The official how-to for venv and pip, step by step for each operating system.", "La guía oficial de venv y pip, paso a paso para cada sistema operativo."),
+          r(2, "VS Code: Jupyter notebooks", "https://code.visualstudio.com/docs/datascience/jupyter-notebooks", "docs", "Notebooks on your own computer, inside the editor, running in your project's environment.", "Notebooks en tu computador, dentro del editor, corriendo en el entorno de tu proyecto.", false, 2),
+          r(3, "uv: working on projects", "https://docs.astral.sh/uv/guides/projects/", "tool", "A fast tool that makes the environment and records the dependencies for you.", "Una herramienta rápida que crea el entorno y anota las dependencias por ti.", false, 3),
         ],
       },
     ],
@@ -421,25 +481,26 @@ export const phases: Phase[] = [
     title: { en: "Data science & ML", es: "Ciencia de datos y ML" },
     short: { en: "Data science", es: "Ciencia de datos" },
     when: { en: "After 01 and 02", es: "Después de 01 y 02" },
-    time: { en: "3 to 4 months", es: "3 a 4 meses" },
+    time: { en: "4 to 5 months", es: "4 a 5 meses" },
     check: [
-      { en: "I can load a messy table, clean it and describe it with a few plots.", es: "Puedo cargar una tabla desordenada, limpiarla y describirla con unas cuantas gráficas." },
-      { en: "I can write a SQL query that joins two tables and groups the result.", es: "Puedo escribir una consulta SQL que une dos tablas y agrupa el resultado." },
-      { en: "I can explain why a model is tested on data it never saw.", es: "Puedo explicar por qué un modelo se prueba con datos que nunca vio." },
-      { en: "I can train a model and say what its score does and doesn't tell me.", es: "Puedo entrenar un modelo y decir qué me dice su puntaje y qué no." },
-      { en: "I can put a model behind a small API that answers a request.", es: "Puedo poner un modelo detrás de una API pequeña que responde una petición." },
+      { n: 0, en: "I can load a messy table, clean it and describe it with a few plots.", es: "Puedo cargar una tabla desordenada, limpiarla y describirla con unas cuantas gráficas." },
+      { n: 1, en: "I can write a SQL query that joins two tables and groups the result.", es: "Puedo escribir una consulta SQL que une dos tablas y agrupa el resultado." },
+      { n: 2, en: "I can explain why a model is tested on data it never saw.", es: "Puedo explicar por qué un modelo se prueba con datos que nunca vio." },
+      { n: 3, en: "I can train a model and say what its score does and doesn't tell me.", es: "Puedo entrenar un modelo y decir qué me dice su puntaje y qué no." },
+      { n: 4, en: "I can put a model behind a small API that answers a request.", es: "Puedo poner un modelo detrás de una API pequeña que responde una petición." },
+      { n: 5, en: "I can say why I'd try gradient-boosted trees before a neural network on a table of data.", es: "Puedo decir por qué probaría árboles con gradient boosting antes que una red neuronal con una tabla de datos." },
     ],
     lead: {
       en: "Most real work lives here: getting data, cleaning it, examining it, applying tools that already exist, and putting the result where people can use it. Inventing clever algorithms is a small part of the job.",
       es: "Aquí vive casi todo el trabajo real: conseguir datos, limpiarlos, examinarlos, aplicar herramientas que ya existen y dejar el resultado donde la gente lo pueda usar. Inventar algoritmos ingeniosos es una parte pequeña del oficio.",
     },
     meta: [
-      { en: "7 modules", es: "7 módulos" },
+      { en: "9 modules", es: "9 módulos" },
       { en: "Deployment lives here", es: "Aquí está el despliegue" },
     ],
     build: {
-      en: "Pick a Kaggle dataset you find fun. Clean it, explore it, train a scikit-learn model, then serve predictions from a FastAPI endpoint inside Docker.",
-      es: "Elige un dataset de Kaggle que te parezca divertido. Límpialo, explóralo, entrena un modelo con scikit-learn y luego sirve predicciones desde un endpoint de FastAPI dentro de Docker.",
+      en: "Pick a Kaggle dataset you find fun. Clean it, explore it, and train a scikit-learn model that beats a simple baseline on data it never saw. Then serve predictions from a FastAPI endpoint inside Docker.",
+      es: "Elige un dataset de Kaggle que te parezca divertido. Límpialo, explóralo y entrena un modelo con scikit-learn que le gane a una línea base sencilla con datos que nunca vio. Luego sirve predicciones desde un endpoint de FastAPI dentro de Docker.",
     },
     modules: [
       {
@@ -452,10 +513,10 @@ export const phases: Phase[] = [
         },
         body: { en: "Beginners often skip SQL and regret it later.", es: "Los principiantes suelen saltarse SQL y luego se arrepienten." },
         res: [
-          r("Kaggle Learn: Pandas", "https://www.kaggle.com/learn/pandas", "course", "The library you'll live in. Short and practical.", "La librería en la que vas a vivir. Corto y práctico."),
-          r("NumPy: absolute beginner's guide", "https://numpy.org/doc/stable/user/absolute_beginners.html", "docs", "Arrays, shapes and vectorised maths from zero.", "Arreglos, dimensiones y mates vectorizadas desde cero."),
-          r("W3Schools: SQL", "https://www.w3schools.com/sql/", "course", "Query basics in a try-it-yourself style.", "Lo básico de consultas, probando tú mismo.", false, 2),
-          r("Kaggle Learn: Intro to SQL", "https://www.kaggle.com/learn/intro-to-sql", "course", "Real queries against real tables in a notebook.", "Consultas reales sobre tablas reales en un notebook."),
+          r(0, "Kaggle Learn: Pandas", "https://www.kaggle.com/learn/pandas", "course", "The library you'll live in. Short and practical.", "La librería en la que vas a vivir. Corto y práctico."),
+          r(1, "NumPy: absolute beginner's guide", "https://numpy.org/doc/stable/user/absolute_beginners.html", "docs", "Arrays, shapes and vectorised maths from zero.", "Arreglos, dimensiones y mates vectorizadas desde cero."),
+          r(2, "W3Schools: SQL", "https://www.w3schools.com/sql/", "course", "Query basics in a try-it-yourself style.", "Lo básico de consultas, probando tú mismo.", false, 2),
+          r(3, "Kaggle Learn: Intro to SQL", "https://www.kaggle.com/learn/intro-to-sql", "course", "Real queries against real tables in a notebook.", "Consultas reales sobre tablas reales en un notebook."),
         ],
       },
       {
@@ -468,8 +529,8 @@ export const phases: Phase[] = [
           es: "Los datos reales traen valores faltantes, errores de tipeo y formatos equivocados. Limpiarlos los vuelve confiables antes de preguntarles algo.",
         },
         res: [
-          r("Kaggle Learn: Data Cleaning", "https://www.kaggle.com/learn/data-cleaning", "course", "The messy-data problems you'll actually hit.", "Los problemas de datos sucios con los que de verdad te vas a topar."),
-          r("Kaggle Learn: Feature Engineering", "https://www.kaggle.com/learn/feature-engineering", "course", "Turning raw columns into inputs a model can use.", "Convertir columnas crudas en entradas que un modelo pueda usar.", false, 2),
+          r(0, "Kaggle Learn: Data Cleaning", "https://www.kaggle.com/learn/data-cleaning", "course", "The messy-data problems you'll actually hit.", "Los problemas de datos sucios con los que de verdad te vas a topar."),
+          r(1, "Kaggle Learn: Feature Engineering", "https://www.kaggle.com/learn/feature-engineering", "course", "Turning raw columns into inputs a model can use.", "Convertir columnas crudas en entradas que un modelo pueda usar.", false, 2),
         ],
       },
       {
@@ -491,10 +552,10 @@ export const phases: Phase[] = [
           t("Leakage", "A column that secretly contains the answer. Perfect in testing, useless in reality.", "Fuga de datos", "Una columna que en secreto trae la respuesta. Perfecta en pruebas, inútil en la realidad."),
         ],
         res: [
-          r("Kaggle Learn: Data Visualization", "https://www.kaggle.com/learn/data-visualization", "course", "Which plot to reach for and how to make it.", "Qué gráfica usar y cómo hacerla.", true),
-          r("Python Data Science Handbook", "https://jakevdp.github.io/PythonDataScienceHandbook/", "book", "Full book online. Chapters 3 and 4 are the EDA core.", "El libro completo en línea. Los capítulos 3 y 4 son el núcleo de la exploración.", false, 3),
-          r("Seaborn: official tutorial", "https://seaborn.pydata.org/tutorial.html", "docs", "Statistical plots in one line each.", "Gráficas estadísticas en una línea cada una.", false, 2),
-          r("StatQuest with Josh Starmer", "https://www.youtube.com/c/joshstarmer", "video", "Short videos on the statistics behind what your plots show.", "Videos cortos sobre la estadística detrás de lo que muestran tus gráficas.", false, 2),
+          r(0, "Kaggle Learn: Data Visualization", "https://www.kaggle.com/learn/data-visualization", "course", "Which plot to reach for and how to make it.", "Qué gráfica usar y cómo hacerla.", true),
+          r(1, "Python Data Science Handbook", "https://jakevdp.github.io/PythonDataScienceHandbook/", "book", "Full book online. Chapters 3 and 4 are the EDA core.", "El libro completo en línea. Los capítulos 3 y 4 son el núcleo de la exploración.", false, 3),
+          r(2, "Seaborn: official tutorial", "https://seaborn.pydata.org/tutorial.html", "docs", "Statistical plots in one line each.", "Gráficas estadísticas en una línea cada una.", false, 2),
+          r(3, "StatQuest with Josh Starmer", "https://www.youtube.com/c/joshstarmer", "video", "Short videos on the statistics behind what your plots show.", "Videos cortos sobre la estadística detrás de lo que muestran tus gráficas.", false, 2),
         ],
       },
       {
@@ -516,11 +577,68 @@ export const phases: Phase[] = [
           t("Unsupervised", "Finds structure in data with no answers attached.", "No supervisado", "Encuentra estructura en datos que no traen respuestas."),
         ],
         res: [
-          r("Google: ML Crash Course", "https://developers.google.com/machine-learning/crash-course", "course", "About 15 hours, well produced, low maths barrier.", "Unas 15 horas, bien hecho, pocas mates de entrada.", true),
-          r("Kaggle Learn: Intro to ML", "https://www.kaggle.com/learn/intro-to-machine-learning", "practice", "Train your first model in a browser notebook.", "Entrena tu primer modelo en un notebook del navegador."),
-          r("Microsoft: ML for Beginners", "https://github.com/microsoft/ML-For-Beginners", "course", "A gentle full curriculum with lessons and quizzes.", "Un currículo completo y amable, con lecciones y quices.", false, 2),
-          r("scikit-learn: User Guide", "https://scikit-learn.org/stable/user_guide.html", "docs", "The library you'll build real models with.", "La librería con la que vas a construir modelos reales.", false, 2),
-          r("Kaggle: Datasets", "https://www.kaggle.com/datasets", "practice", "Thousands of real datasets. Pick one you enjoy.", "Miles de datasets reales. Escoge uno que te guste.", false, 2),
+          r(0, "Google: ML Crash Course", "https://developers.google.com/machine-learning/crash-course", "course", "About 15 hours, well produced, low maths barrier.", "Unas 15 horas, bien hecho, pocas mates de entrada.", true),
+          r(1, "Kaggle Learn: Intro to ML", "https://www.kaggle.com/learn/intro-to-machine-learning", "practice", "Train your first model in a browser notebook.", "Entrena tu primer modelo en un notebook del navegador."),
+          r(2, "Microsoft: ML for Beginners", "https://github.com/microsoft/ML-For-Beginners", "course", "A gentle full curriculum with lessons and quizzes.", "Un currículo completo y amable, con lecciones y quices.", false, 2),
+          r(3, "scikit-learn: User Guide", "https://scikit-learn.org/stable/user_guide.html", "docs", "The library you'll build real models with.", "La librería con la que vas a construir modelos reales.", false, 2),
+          r(4, "Kaggle: Datasets", "https://www.kaggle.com/datasets", "practice", "Thousands of real datasets. Pick one you enjoy.", "Miles de datasets reales. Escoge uno que te guste.", false, 2),
+        ],
+      },
+      {
+        id: "eval",
+        title: { en: "Evaluating models", es: "Evaluar modelos" },
+        chips: [c("Don't fool yourself", "No te engañes", true)],
+        idea: {
+          en: "A model is only as good as its score on data it has never seen. Everything here is about keeping that test honest.",
+          es: "Un modelo vale lo que saca con datos que nunca ha visto. Todo aquí se trata de que esa prueba sea honesta.",
+        },
+        body: {
+          en: "A model can memorise its training data and still fail on the next row. Split the data before you start, compare every model against a simple baseline, and choose a metric that measures the mistake that would cost you most.",
+          es: "Un modelo puede memorizarse sus datos de entrenamiento y aun así fallar con la siguiente fila. Divide los datos antes de empezar, compara cada modelo contra una línea base sencilla y escoge una métrica que mida el error que más caro te saldría.",
+        },
+        terms: [
+          t("Train, validation, test", "Learn on the first, tune on the second, and look at the third once, at the very end.", "Entrenamiento, validación, prueba", "Aprende con el primero, ajusta con el segundo y mira el tercero una sola vez, al final de todo."),
+          t("Overfitting", "Great on the training data, poor on new data: the model learned the noise.", "Sobreajuste", "Excelente con los datos de entrenamiento, malo con datos nuevos: el modelo aprendió el ruido."),
+          t("Cross-validation", "Rotate which slice is held out and average the scores, so one lucky split can't fool you.", "Validación cruzada", "Rota qué parte se deja afuera y promedia los puntajes, para que una división con suerte no te engañe."),
+          t("Baseline", "The score of the simplest sensible guess, like always predicting the most common answer. Beat it first.", "Línea base", "El puntaje de la suposición más simple que tenga sentido, como predecir siempre la respuesta más común. Primero hay que ganarle."),
+          t("Precision & recall", "Of what it flagged, how much was right; of what was there, how much it found.", "Precisión y recall", "De lo que marcó, cuánto era correcto; de lo que había, cuánto encontró."),
+          t("Confusion matrix", "Right and wrong answers counted by class. Accuracy hides which mistakes a model makes; this shows them.", "Matriz de confusión", "Aciertos y errores contados por clase. La exactitud esconde qué errores comete un modelo; esta los muestra."),
+        ],
+        res: [
+          r(0, "Google MLCC: Datasets, generalization, and overfitting", "https://developers.google.com/machine-learning/crash-course/overfitting", "course", "Splitting the data and spotting overfitting, with interactive exercises.", "Dividir los datos y detectar el sobreajuste, con ejercicios interactivos.", true),
+          r(1, "Google MLCC: Accuracy, precision, recall", "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall", "course", "Which metric to trust when one answer is much rarer than the other.", "Qué métrica creerle cuando una respuesta es mucho más rara que la otra."),
+          r(2, "Kaggle Learn: Intermediate ML", "https://www.kaggle.com/learn/intermediate-machine-learning", "practice", "Cross-validation, pipelines and leakage in real notebooks. It ends with XGBoost, the next module.", "Validación cruzada, pipelines y fuga de datos en notebooks reales. Termina con XGBoost, el siguiente módulo."),
+          r(3, "StatQuest: Cross Validation", "https://www.youtube.com/watch?v=fSytzGwwBVw", "video", "A short video on why and how to rotate the held-out data.", "Un video corto sobre por qué y cómo rotar los datos que dejas afuera.", false, 2),
+          r(4, "StatQuest: The Confusion Matrix", "https://www.youtube.com/watch?v=Kdsp6soqA7o", "video", "How to read the table of a model's mistakes.", "Cómo leer la tabla de errores de un modelo.", false, 2),
+          r(5, "scikit-learn: Model evaluation", "https://scikit-learn.org/stable/modules/model_evaluation.html", "docs", "Every metric in the library, and when each one fits.", "Todas las métricas de la librería, y cuándo sirve cada una.", false, 3),
+          r(6, "Kaggle: Competitions", "https://www.kaggle.com/competitions", "practice", "Start with the Getting Started ones, like Titanic. A hidden test set scores you, so a model that only memorised gets caught.", "Empieza por las de Getting Started, como Titanic. Te califica un conjunto de prueba oculto, así que un modelo que solo memorizó queda en evidencia.", false, 3),
+        ],
+      },
+      {
+        id: "trees",
+        title: { en: "Trees & boosting", es: "Árboles y boosting" },
+        chips: [c("Best for tables", "Lo mejor para tablas")],
+        idea: {
+          en: "A decision tree is a chain of yes-or-no questions. Many trees working together are hard to beat on tables of data.",
+          es: "Un árbol de decisión es una cadena de preguntas de sí o no. Muchos árboles trabajando juntos son difíciles de superar con tablas de datos.",
+        },
+        body: {
+          en: "On rows and columns (sales, sensors, medical records) gradient-boosted trees usually beat neural networks, train in seconds and need little preparation. Try them before you reach for deep learning.",
+          es: "Con filas y columnas (ventas, sensores, historias clínicas) los árboles con gradient boosting suelen ganarles a las redes neuronales, entrenan en segundos y piden poca preparación. Pruébalos antes de ir al deep learning.",
+        },
+        terms: [
+          t("Decision tree", "Splits the data on one question at a time. Easy to read, quick to overfit.", "Árbol de decisión", "Divide los datos con una pregunta a la vez. Fácil de leer y rápido para sobreajustarse."),
+          t("Random forest", "Many trees, each trained on a random slice of the data, with their answers averaged.", "Bosque aleatorio", "Muchos árboles, cada uno entrenado con una parte al azar de los datos, y sus respuestas promediadas."),
+          t("Gradient boosting", "Trees built one after another, each fixing the mistakes of the ones before. XGBoost and LightGBM are the usual libraries.", "Gradient boosting", "Árboles construidos uno tras otro, cada uno corrigiendo los errores de los anteriores. XGBoost y LightGBM son las librerías de siempre."),
+          t("Feature importance", "Which columns the trees leaned on most. A clue, not proof of cause.", "Importancia de variables", "Qué columnas usaron más los árboles. Es una pista, no una prueba de causa."),
+        ],
+        res: [
+          r(0, "StatQuest: Decision and Classification Trees", "https://www.youtube.com/watch?v=_L39rN6gz7Y", "video", "How a tree chooses its questions, step by step.", "Cómo un árbol escoge sus preguntas, paso a paso.", true),
+          r(1, "Google: Decision Forests", "https://developers.google.com/machine-learning/decision-forests", "course", "Trees, random forests and gradient boosting in one short course.", "Árboles, bosques aleatorios y gradient boosting en un curso corto."),
+          r(2, "StatQuest: Random Forests", "https://www.youtube.com/watch?v=J4Wdy0Wc_xQ", "video", "Why many ordinary trees beat one good one.", "Por qué muchos árboles comunes le ganan a uno bueno.", false, 2),
+          r(3, "StatQuest: Gradient Boost", "https://www.youtube.com/watch?v=3CC4N4z3GJc", "video", "Part 1 of 4: the main idea of boosting, before the maths.", "Parte 1 de 4: la idea central del boosting, antes de las mates.", false, 2),
+          r(4, "scikit-learn: Ensembles", "https://scikit-learn.org/stable/modules/ensemble.html", "docs", "Forests and boosting in the library you already use.", "Bosques y boosting en la librería que ya usas.", false, 2),
+          r(5, "XGBoost: Introduction to boosted trees", "https://xgboost.readthedocs.io/en/stable/tutorials/model.html", "read", "The maths behind the most-used boosting library.", "Las mates detrás de la librería de boosting más usada.", false, 3),
         ],
       },
       {
@@ -536,8 +654,8 @@ export const phases: Phase[] = [
           es: "Pregúntate a quién podría perjudicar y cómo te enterarías antes de publicar cualquier cosa. Esto es parte del trabajo, no un extra.",
         },
         res: [
-          r("Kaggle Learn: Intro to AI Ethics", "https://www.kaggle.com/learn/intro-to-ai-ethics", "course", "Bias, fairness and auditing a model, hands-on.", "Sesgo, equidad y auditoría de un modelo, con práctica."),
-          r("fast.ai: Practical Data Ethics", "https://ethics.fast.ai/", "course", "A full course on real-world consequences.", "Un curso completo sobre consecuencias en el mundo real.", false, 3),
+          r(0, "Kaggle Learn: Intro to AI Ethics", "https://www.kaggle.com/learn/intro-to-ai-ethics", "course", "Bias, fairness and auditing a model, hands-on.", "Sesgo, equidad y auditoría de un modelo, con práctica."),
+          r(1, "fast.ai: Practical Data Ethics", "https://ethics.fast.ai/", "course", "A full course on real-world consequences.", "Un curso completo sobre consecuencias en el mundo real.", false, 3),
         ],
       },
       {
@@ -559,11 +677,11 @@ export const phases: Phase[] = [
           t("Pipelines", "Collect, clean, train, evaluate, deploy, on a schedule.", "Pipelines", "Recolectar, limpiar, entrenar, evaluar y desplegar, con horario."),
         ],
         res: [
-          r("Google MLCC: Production ML Systems", "https://developers.google.com/machine-learning/crash-course/production-ml-systems", "read", "What changes once a model leaves the notebook.", "Qué cambia cuando un modelo sale del notebook.", true),
-          r("FastAPI: official docs", "https://fastapi.tiangolo.com/", "docs", "A Python function becomes an API endpoint in about ten lines.", "Una función de Python se vuelve un endpoint en unas diez líneas."),
-          r("Docker: Get Started", "https://docs.docker.com/get-started/", "docs", "Containers, so “works on my machine” stops being a problem.", "Contenedores, para que “en mi máquina funciona” deje de ser un problema.", false, 2),
-          r("MLOps Zoomcamp", "https://github.com/DataTalksClub/mlops-zoomcamp", "course", "Experiment tracking, pipelines, deployment, monitoring.", "Seguimiento de experimentos, pipelines, despliegue, monitoreo.", false, 3),
-          r("Made With ML", "https://madewithml.com/", "course", "Design, build, deploy and iterate on a production ML system.", "Diseña, construye, despliega e itera un sistema de ML en producción.", false, 3),
+          r(0, "Google MLCC: Production ML Systems", "https://developers.google.com/machine-learning/crash-course/production-ml-systems", "read", "What changes once a model leaves the notebook.", "Qué cambia cuando un modelo sale del notebook.", true),
+          r(1, "FastAPI: official docs", "https://fastapi.tiangolo.com/", "docs", "A Python function becomes an API endpoint in about ten lines.", "Una función de Python se vuelve un endpoint en unas diez líneas."),
+          r(2, "Docker: Get Started", "https://docs.docker.com/get-started/", "docs", "Containers, so “works on my machine” stops being a problem.", "Contenedores, para que “en mi máquina funciona” deje de ser un problema.", false, 2),
+          r(3, "MLOps Zoomcamp", "https://github.com/DataTalksClub/mlops-zoomcamp", "course", "Experiment tracking, pipelines, deployment, monitoring.", "Seguimiento de experimentos, pipelines, despliegue, monitoreo.", false, 3),
+          r(4, "Made With ML", "https://madewithml.com/", "course", "Design, build, deploy and iterate on a production ML system.", "Diseña, construye, despliega e itera un sistema de ML en producción.", false, 3),
         ],
       },
       {
@@ -584,11 +702,11 @@ export const phases: Phase[] = [
           t("ANN indexes", "Approximate search gives up a little accuracy for huge speed.", "Índices ANN", "La búsqueda aproximada sacrifica un poco de precisión a cambio de muchísima velocidad."),
         ],
         res: [
-          r("Chroma: docs", "https://docs.trychroma.com/", "docs", "The easiest vector database to run on your laptop.", "La base de datos vectorial más fácil de correr en tu portátil.", true),
-          r("Pinecone: Learn", "https://www.pinecone.io/learn/", "read", "Vendor-written but excellent explainers on embeddings and search.", "Escritos por una empresa, pero explicaciones excelentes de embeddings y búsqueda.", false, 2),
-          r("Sentence Transformers", "https://sbert.net/", "tool", "Make embeddings locally with a few lines of Python.", "Crea embeddings en local con unas pocas líneas de Python.", false, 2),
-          r("FAISS: wiki", "https://github.com/facebookresearch/faiss/wiki", "docs", "Meta's similarity-search library and a tour of ANN indexes.", "La librería de búsqueda por similitud de Meta y un recorrido por los índices ANN.", false, 3),
-          r("pgvector", "https://github.com/pgvector/pgvector", "tool", "Vector search inside Postgres. Often all you need.", "Búsqueda vectorial dentro de Postgres. Muchas veces es todo lo que necesitas.", false, 3),
+          r(0, "Chroma: docs", "https://docs.trychroma.com/", "docs", "The easiest vector database to run on your laptop.", "La base de datos vectorial más fácil de correr en tu portátil.", true),
+          r(1, "Pinecone: Learn", "https://www.pinecone.io/learn/", "read", "Vendor-written but excellent explainers on embeddings and search.", "Escritos por una empresa, pero explicaciones excelentes de embeddings y búsqueda.", false, 2),
+          r(2, "Sentence Transformers", "https://sbert.net/", "tool", "Make embeddings locally with a few lines of Python.", "Crea embeddings en local con unas pocas líneas de Python.", false, 2),
+          r(3, "FAISS: wiki", "https://github.com/facebookresearch/faiss/wiki", "docs", "Meta's similarity-search library and a tour of ANN indexes.", "La librería de búsqueda por similitud de Meta y un recorrido por los índices ANN.", false, 3),
+          r(4, "pgvector", "https://github.com/pgvector/pgvector", "tool", "Vector search inside Postgres. Often all you need.", "Búsqueda vectorial dentro de Postgres. Muchas veces es todo lo que necesitas.", false, 3),
         ],
       },
     ],
@@ -601,10 +719,11 @@ export const phases: Phase[] = [
     when: { en: "After 03", es: "Después de 03" },
     time: { en: "3 to 4 months", es: "3 a 4 meses" },
     check: [
-      { en: "I can explain what one layer computes: weights, bias, activation.", es: "Puedo explicar qué calcula una capa: pesos, sesgo, activación." },
-      { en: "I can describe gradient descent and backpropagation in my own words.", es: "Puedo describir el descenso de gradiente y la retropropagación con mis palabras." },
-      { en: "I can train a small network and read what its loss curve is telling me.", es: "Puedo entrenar una red pequeña y leer lo que me dice su curva de pérdida." },
-      { en: "I can say why one kind of network suits images and another suits text.", es: "Puedo decir por qué un tipo de red sirve para imágenes y otro para texto." },
+      { n: 0, en: "I can explain what one layer computes: weights, bias, activation.", es: "Puedo explicar qué calcula una capa: pesos, sesgo, activación." },
+      { n: 1, en: "I can describe gradient descent and backpropagation in my own words.", es: "Puedo describir el descenso de gradiente y la retropropagación con mis palabras." },
+      { n: 2, en: "I can train a small network and read what its loss curve is telling me.", es: "Puedo entrenar una red pequeña y leer lo que me dice su curva de pérdida." },
+      { n: 3, en: "I can say why one kind of network suits images and another suits text.", es: "Puedo decir por qué un tipo de red sirve para imágenes y otro para texto." },
+      { n: 4, en: "I can write a training loop in PyTorch: predict, measure the loss, backpropagate, take a step.", es: "Puedo escribir un ciclo de entrenamiento en PyTorch: predecir, medir la pérdida, retropropagar y dar un paso." },
     ],
     lead: {
       en: "Deep learning stacks many simple functions so the output of one layer feeds the next. That lets a model learn patterns far too complex for one formula. Vision models and language models are the same idea arranged in different shapes.",
@@ -628,19 +747,22 @@ export const phases: Phase[] = [
           es: "Una red son muchas funciones diminutas en capas, que aprenden empujando cada peso un poquito para achicar su error.",
         },
         body: {
-          en: "Learn these before any specific architecture. Every deep learning system shares them.",
-          es: "Apréndelos antes de cualquier arquitectura específica. Todo sistema de deep learning los comparte.",
+          en: "Learn these before any specific architecture. Every deep learning system shares them. Then write them in PyTorch, the library most courses and papers use.",
+          es: "Apréndelos antes de cualquier arquitectura específica. Todo sistema de deep learning los comparte. Luego escríbelos en PyTorch, la librería que usan casi todos los cursos y papers.",
         },
         terms: [
           t("Neuron", "Multiplies each input by a weight, adds a bias, outputs one number.", "Neurona", "Multiplica cada entrada por un peso, suma un sesgo y saca un número."),
           t("Activation", "Lets the network bend and curve instead of drawing only straight lines.", "Activación", "Deja que la red se doble y se curve en vez de trazar solo líneas rectas."),
           t("Layers", "Neurons side by side, then stacked, each feeding the next.", "Capas", "Neuronas lado a lado, luego apiladas, cada una alimentando la siguiente."),
+          t("Loss", "One number for how wrong the network is. Training is pushing it down.", "Pérdida", "Un número que dice qué tan equivocada está la red. Entrenar es bajarlo."),
+          t("Gradient descent", "Move every weight a small step in the direction that lowers the loss, then repeat.", "Descenso de gradiente", "Mover cada peso un pasito en la dirección que baja la pérdida, y repetir."),
           t("Backpropagation", "Traces the error backwards and adjusts each weight a little, millions of times.", "Retropropagación", "Recorre el error hacia atrás y ajusta cada peso un poco, millones de veces."),
         ],
         res: [
-          r("3Blue1Brown: Neural Networks", "https://www.3blue1brown.com/topics/neural-networks", "video", "The best visual explanation of neurons and backprop.", "La mejor explicación visual de neuronas y retropropagación.", true),
-          r("Andrej Karpathy: Zero to Hero", "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ", "video", "Build a network from scratch. Code along, don't just watch.", "Construye una red desde cero. Programa a la par, no solo mires.", false, 2),
-          r("Andrew Ng: Deep Learning Specialization", "https://www.deeplearning.ai/courses/deep-learning-specialization/", "course", "The structured course once the intuition lands. Free to audit.", "El curso estructurado cuando ya tengas la intuición. Gratis como oyente.", false, 3),
+          r(0, "3Blue1Brown: Neural Networks", "https://www.3blue1brown.com/topics/neural-networks", "video", "The best visual explanation of neurons and backprop.", "La mejor explicación visual de neuronas y retropropagación.", true),
+          r(1, "Andrej Karpathy: Zero to Hero", "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ", "video", "Build a network from scratch. Code along, don't just watch.", "Construye una red desde cero. Programa a la par, no solo mires.", false, 2),
+          r(2, "Andrew Ng: Deep Learning Specialization", "https://www.deeplearning.ai/courses/deep-learning-specialization/", "course", "The structured course once the intuition lands. Free to audit.", "El curso estructurado cuando ya tengas la intuición. Gratis como oyente.", false, 3),
+          r(3, "PyTorch: Learn the Basics", "https://docs.pytorch.org/tutorials/beginner/basics/intro.html", "course", "Tensors, data, a model and the training loop, in the library most of deep learning uses.", "Tensores, datos, un modelo y el ciclo de entrenamiento, en la librería que usa casi todo el deep learning."),
         ],
       },
       {
@@ -653,8 +775,8 @@ export const phases: Phase[] = [
         },
         body: { en: "Built for images, where meaning lives in patches of nearby pixels.", es: "Hecha para imágenes, donde el significado vive en parches de píxeles cercanos." },
         res: [
-          r("fast.ai: Practical Deep Learning", "https://course.fast.ai/", "course", "You train a working image classifier in lesson one.", "Entrenas un clasificador de imágenes que funciona desde la primera lección.", true),
-          r("Stanford CS231n: Notes", "https://cs231n.github.io/", "read", "The classic deep dive on CNNs.", "La inmersión clásica en las CNN.", false, 3),
+          r(0, "fast.ai: Practical Deep Learning", "https://course.fast.ai/", "course", "You train a working image classifier in lesson one.", "Entrenas un clasificador de imágenes que funciona desde la primera lección.", true),
+          r(1, "Stanford CS231n: Notes", "https://cs231n.github.io/", "read", "The classic deep dive on CNNs.", "La inmersión clásica en las CNN.", false, 3),
         ],
       },
       {
@@ -667,8 +789,8 @@ export const phases: Phase[] = [
         },
         body: { en: "For data where order matters: text, speech, time series.", es: "Para datos donde el orden importa: texto, voz, series de tiempo." },
         res: [
-          r("StatQuest: RNNs & LSTMs", "https://www.youtube.com/watch?v=AsNTP8Kwu80", "video", "Beginner-paced explanation of memory in networks.", "Explicación a ritmo de principiante de la memoria en las redes."),
-          r("colah's blog: Understanding LSTMs", "https://colah.github.io/posts/2015-08-Understanding-LSTMs/", "read", "The famous illustrated write-up.", "El famoso artículo ilustrado.", false, 2),
+          r(0, "StatQuest: RNNs & LSTMs", "https://www.youtube.com/watch?v=AsNTP8Kwu80", "video", "Beginner-paced explanation of memory in networks.", "Explicación a ritmo de principiante de la memoria en las redes."),
+          r(1, "colah's blog: Understanding LSTMs", "https://colah.github.io/posts/2015-08-Understanding-LSTMs/", "read", "The famous illustrated write-up.", "El famoso artículo ilustrado.", false, 2),
         ],
       },
       {
@@ -684,9 +806,9 @@ export const phases: Phase[] = [
           es: "La arquitectura detrás de los modelos de lenguaje modernos y de casi toda la IA de hoy. Por debajo siguen siendo funciones apiladas.",
         },
         res: [
-          r("3Blue1Brown: But what is a GPT?", "https://www.youtube.com/watch?v=wjZofJX0v4M", "video", "Visual intro to transformers and attention.", "Introducción visual a los transformers y la atención.", true),
-          r("The Illustrated Transformer", "https://jalammar.github.io/illustrated-transformer/", "read", "Picture-by-picture walkthrough of the architecture.", "Recorrido imagen por imagen de la arquitectura.", false, 2),
-          r("Hugging Face: NLP Course", "https://huggingface.co/learn/nlp-course", "course", "Use real transformer models in code.", "Usa transformers reales desde el código."),
+          r(0, "3Blue1Brown: But what is a GPT?", "https://www.youtube.com/watch?v=wjZofJX0v4M", "video", "Visual intro to transformers and attention.", "Introducción visual a los transformers y la atención.", true),
+          r(1, "The Illustrated Transformer", "https://jalammar.github.io/illustrated-transformer/", "read", "Picture-by-picture walkthrough of the architecture.", "Recorrido imagen por imagen de la arquitectura.", false, 2),
+          r(2, "Hugging Face: LLM Course", "https://huggingface.co/learn/llm-course", "course", "Use real transformer models in code.", "Usa transformers reales desde el código."),
         ],
       },
       {
@@ -708,10 +830,10 @@ export const phases: Phase[] = [
           t("Explore vs exploit", "Take the known reward, or try something that might pay more.", "Explorar vs. explotar", "Tomar la recompensa conocida o probar algo que podría dar más."),
         ],
         res: [
-          r("Hugging Face: Deep RL Course", "https://huggingface.co/learn/deep-rl-course", "course", "Hands-on from unit one in free Colab notebooks.", "Práctico desde la primera unidad, en notebooks gratis de Colab.", true, 2),
-          r("OpenAI: Spinning Up in Deep RL", "https://spinningup.openai.com/", "read", "Theory with readable implementations. After the HF course.", "Teoría con implementaciones legibles. Después del curso de HF.", false, 3),
-          r("Gymnasium", "https://gymnasium.farama.org/", "tool", "Standard practice environments, from cartpole to Atari.", "Entornos de práctica estándar, desde cartpole hasta Atari.", false, 3),
-          r("Sutton & Barto: RL, an Introduction", "http://incompleteideas.net/book/the-book-2nd.html", "book", "The field's textbook. Dense, but the reference.", "El libro de texto del área. Denso, pero es la referencia.", false, 3),
+          r(0, "Hugging Face: Deep RL Course", "https://huggingface.co/learn/deep-rl-course", "course", "Hands-on from unit one in free Colab notebooks.", "Práctico desde la primera unidad, en notebooks gratis de Colab.", true, 2),
+          r(1, "OpenAI: Spinning Up in Deep RL", "https://spinningup.openai.com/", "read", "Theory with readable implementations. After the HF course.", "Teoría con implementaciones legibles. Después del curso de HF.", false, 3),
+          r(2, "Gymnasium", "https://gymnasium.farama.org/", "tool", "Standard practice environments, from cartpole to Atari.", "Entornos de práctica estándar, desde cartpole hasta Atari.", false, 3),
+          r(3, "Sutton & Barto: RL, an Introduction", "http://incompleteideas.net/book/the-book-2nd.html", "book", "The field's textbook. Dense, but the reference.", "El libro de texto del área. Denso, pero es la referencia.", false, 3),
         ],
       },
     ],
@@ -724,17 +846,20 @@ export const phases: Phase[] = [
     when: { en: "Last, on purpose", es: "Al final, a propósito" },
     time: { en: "1 to 2 months", es: "1 a 2 meses" },
     check: [
-      { en: "I can explain what a token is, and why a model can say something false with full confidence.", es: "Puedo explicar qué es un token y por qué un modelo puede decir algo falso con total seguridad." },
-      { en: "I can write a prompt, test it on several inputs and improve it.", es: "Puedo escribir un prompt, probarlo con varias entradas y mejorarlo." },
-      { en: "I can call a model from my own code and use its answer.", es: "Puedo llamar a un modelo desde mi propio código y usar su respuesta." },
-      { en: "I can explain what giving a model my own documents adds, and when I'd do it.", es: "Puedo explicar qué aporta darle a un modelo mis propios documentos, y cuándo lo haría." },
-      { en: "I check an AI's answer against a source before I trust it.", es: "Reviso la respuesta de una IA contra una fuente antes de confiar en ella." },
+      { n: 0, en: "I can explain what a token is, and why a model can say something false with full confidence.", es: "Puedo explicar qué es un token y por qué un modelo puede decir algo falso con total seguridad." },
+      { n: 1, en: "I can write a prompt, test it on several inputs and improve it.", es: "Puedo escribir un prompt, probarlo con varias entradas y mejorarlo." },
+      { n: 2, en: "I can call a model from my own code and use its answer.", es: "Puedo llamar a un modelo desde mi propio código y usar su respuesta." },
+      { n: 3, en: "I can explain what giving a model my own documents adds, and when I'd do it.", es: "Puedo explicar qué aporta darle a un modelo mis propios documentos, y cuándo lo haría." },
+      { n: 4, en: "I check an AI's answer against a source before I trust it.", es: "Reviso la respuesta de una IA contra una fuente antes de confiar en ella." },
     ],
     lead: {
       en: "LLMs are daily tools for learning and building. They come last because they're most useful once you know enough to catch them being wrong. Many apps with a chatbot are a model plus a prompt.",
       es: "Los LLMs son herramientas diarias para aprender y construir. Van al final porque sirven más cuando ya sabes lo suficiente para pillarlos equivocándose. Muchas apps con chatbot son un modelo más un prompt.",
     },
-    meta: [{ en: "Prompt → API → agents", es: "Prompt → API → agentes" }],
+    meta: [
+      { en: "Prompt → API → agents", es: "Prompt → API → agentes" },
+      { en: "2 optional modules", es: "2 módulos opcionales" },
+    ],
     build: {
       en: "Build a small agent with two tools (for example, search your notes in Chroma and run a Python calculation), a cap on steps, and five test tasks you re-run after every change.",
       es: "Construye un agente pequeño con dos herramientas (por ejemplo, buscar en tus notas con Chroma y correr un cálculo en Python), un límite de pasos y cinco tareas de prueba que vuelvas a correr tras cada cambio.",
@@ -753,8 +878,8 @@ export const phases: Phase[] = [
           es: "Pega un error, pide que te expliquen un concepto de cinco formas o que te haga un quiz. Toma cada respuesta como la suposición de un amigo listo.",
         },
         res: [
-          r("Anthropic: Learn", "https://www.anthropic.com/learn", "read", "Guides on getting useful, accurate answers.", "Guías para sacar respuestas útiles y precisas."),
-          r("DeepLearning.AI: Short Courses", "https://www.deeplearning.ai/short-courses/", "course", "Hour-long courses on building with LLMs.", "Cursos de una hora sobre construir con LLMs.", false, 2),
+          r(0, "Anthropic: Learn", "https://www.anthropic.com/learn", "read", "Guides on getting useful, accurate answers.", "Guías para sacar respuestas útiles y precisas."),
+          r(1, "DeepLearning.AI: Short Courses", "https://www.deeplearning.ai/short-courses/", "course", "Hour-long courses on building with LLMs.", "Cursos de una hora sobre construir con LLMs.", false, 2),
         ],
       },
       {
@@ -767,8 +892,8 @@ export const phases: Phase[] = [
           es: "El modelo solo tiene lo que le das. “Arregla mi código” es débil; un rol, el código, el error y la salida que quieres es fuerte.",
         },
         res: [
-          r("Anthropic: Prompt Engineering", "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview", "docs", "Clear instructions, examples, step-by-step reasoning.", "Instrucciones claras, ejemplos, razonamiento paso a paso.", true),
-          r("Prompting Guide", "https://www.promptingguide.ai/", "read", "Thorough reference of techniques with examples.", "Referencia completa de técnicas, con ejemplos.", false, 2),
+          r(0, "Anthropic: Prompt Engineering", "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview", "docs", "Clear instructions, examples, step-by-step reasoning.", "Instrucciones claras, ejemplos, razonamiento paso a paso.", true),
+          r(1, "Prompting Guide", "https://www.promptingguide.ai/", "read", "Thorough reference of techniques with examples.", "Referencia completa de técnicas, con ejemplos.", false, 2),
         ],
       },
       {
@@ -792,10 +917,10 @@ export const phases: Phase[] = [
           t("API keys", "Keep them in environment variables, never in the file.", "Llaves de API", "Guárdalas en variables de entorno, nunca en el archivo."),
         ],
         res: [
-          r("Anthropic: Get Started", "https://docs.claude.com/en/docs/get-started", "docs", "Your first API call in Python.", "Tu primera llamada a la API en Python.", true),
-          r("Anthropic: Messages API reference", "https://platform.claude.com/docs/en/api/messages", "docs", "Every parameter. Keep it open while you build.", "Todos los parámetros. Tenla abierta mientras construyes.", false, 3),
-          r("W3Schools: Python Requests", "https://www.w3schools.com/python/module_requests.asp", "course", "How code sends and receives data over HTTP.", "Cómo el código envía y recibe datos por HTTP.", false, 2),
-          r("Ollama", "https://ollama.com/", "tool", "Run an open model locally. No key, no bill.", "Corre un modelo abierto en local. Sin llave, sin factura.", false, 2),
+          r(0, "Anthropic: Get Started", "https://docs.claude.com/en/docs/get-started", "docs", "Your first API call in Python.", "Tu primera llamada a la API en Python.", true),
+          r(1, "Anthropic: Messages API reference", "https://platform.claude.com/docs/en/api/messages", "docs", "Every parameter. Keep it open while you build.", "Todos los parámetros. Tenla abierta mientras construyes.", false, 3),
+          r(2, "W3Schools: Python Requests", "https://www.w3schools.com/python/module_requests.asp", "course", "How code sends and receives data over HTTP.", "Cómo el código envía y recibe datos por HTTP.", false, 2),
+          r(3, "Ollama", "https://ollama.com/", "tool", "Run an open model locally. No key, no bill.", "Corre un modelo abierto en local. Sin llave, sin factura.", false, 2),
         ],
       },
       {
@@ -817,10 +942,10 @@ export const phases: Phase[] = [
           t("Routing", "A cheap model for easy steps, the expensive one only where it earns it.", "Enrutamiento", "Un modelo barato para los pasos fáciles y el caro solo donde vale la pena."),
         ],
         res: [
-          r("Anthropic: Context windows", "https://platform.claude.com/docs/en/build-with-claude/context-windows", "docs", "What counts toward the window.", "Qué cuenta dentro de la ventana.", true),
-          r("Anthropic: Prompt caching", "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "docs", "How prefix caching works and what invalidates it.", "Cómo funciona la caché de prefijos y qué la invalida.", false, 3),
-          r("Anthropic: Batch processing", "https://platform.claude.com/docs/en/build-with-claude/batch-processing", "docs", "Async jobs at lower cost.", "Trabajos asíncronos a menor costo.", false, 3),
-          r("Anthropic: Effective context engineering", "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "read", "Why curating context beats stuffing it.", "Por qué escoger el contexto le gana a llenarlo.", false, 2),
+          r(0, "Anthropic: Context windows", "https://platform.claude.com/docs/en/build-with-claude/context-windows", "docs", "What counts toward the window.", "Qué cuenta dentro de la ventana.", true),
+          r(1, "Anthropic: Prompt caching", "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "docs", "How prefix caching works and what invalidates it.", "Cómo funciona la caché de prefijos y qué la invalida.", false, 3),
+          r(2, "Anthropic: Batch processing", "https://platform.claude.com/docs/en/build-with-claude/batch-processing", "docs", "Async jobs at lower cost.", "Trabajos asíncronos a menor costo.", false, 3),
+          r(3, "Anthropic: Effective context engineering", "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "read", "Why curating context beats stuffing it.", "Por qué escoger el contexto le gana a llenarlo.", false, 2),
         ],
       },
       {
@@ -842,15 +967,99 @@ export const phases: Phase[] = [
           t("Limits", "Fewest tools that work, hard caps on steps and spend.", "Límites", "Las mínimas herramientas que funcionen, topes firmes de pasos y de gasto."),
         ],
         res: [
-          r("Anthropic: Building effective agents", "https://www.anthropic.com/engineering/building-effective-agents", "read", "Workflows vs agents and the patterns worth knowing.", "Flujos de trabajo vs. agentes y los patrones que vale la pena conocer.", true),
-          r("Hugging Face: AI Agents Course", "https://huggingface.co/learn/agents-course", "course", "Build the think-act-observe loop yourself.", "Construye tú mismo el ciclo pensar-actuar-observar.", false, 2),
-          r("Anthropic: Tool use", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", "docs", "Defining tools and handling the model's calls.", "Definir herramientas y manejar las llamadas del modelo."),
-          r("Model Context Protocol", "https://modelcontextprotocol.io/", "docs", "An open standard for plugging tools and data into models.", "Un estándar abierto para conectar herramientas y datos a los modelos.", false, 3),
+          r(0, "Anthropic: Building effective agents", "https://www.anthropic.com/engineering/building-effective-agents", "read", "Workflows vs agents and the patterns worth knowing.", "Flujos de trabajo vs. agentes y los patrones que vale la pena conocer.", true),
+          r(1, "Hugging Face: AI Agents Course", "https://huggingface.co/learn/agents-course", "course", "Build the think-act-observe loop yourself.", "Construye tú mismo el ciclo pensar-actuar-observar.", false, 2),
+          r(2, "Anthropic: Tool use", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", "docs", "Defining tools and handling the model's calls.", "Definir herramientas y manejar las llamadas del modelo."),
+          r(3, "Model Context Protocol", "https://modelcontextprotocol.io/", "docs", "An open standard for plugging tools and data into models.", "Un estándar abierto para conectar herramientas y datos a los modelos.", false, 3),
+        ],
+      },
+      {
+        id: "open",
+        title: { en: "Open models & fine-tuning", es: "Modelos abiertos y fine-tuning" },
+        chips: [c("Last resort", "Último recurso")],
+        idea: {
+          en: "Fine-tuning keeps training an existing model on your own examples. It changes how a model answers far more than what it knows.",
+          es: "El fine-tuning sigue entrenando un modelo existente con tus propios ejemplos. Cambia mucho más cómo responde el modelo que lo que sabe.",
+        },
+        body: {
+          en: "Reach for it last: a better prompt fixes most problems, and giving the model your documents fixes most of the rest. Open-weight models you can download are where you'd try it, often on a free Colab GPU with LoRA.",
+          es: "Úsalo de último: un mejor prompt arregla casi todo, y darle tus documentos al modelo arregla casi todo lo demás. Los modelos de pesos abiertos que puedes descargar son donde lo probarías, muchas veces en una GPU gratis de Colab con LoRA.",
+        },
+        terms: [
+          t("Open weights", "Models you can download and run yourself, with Ollama or Hugging Face.", "Pesos abiertos", "Modelos que puedes descargar y correr tú mismo, con Ollama o Hugging Face."),
+          t("Fine-tuning", "More training on a few hundred to a few thousand examples of the behaviour you want.", "Fine-tuning", "Más entrenamiento con unos cientos o unos miles de ejemplos del comportamiento que quieres."),
+          t("LoRA", "Trains a small add-on instead of the whole model, so the job fits on one GPU.", "LoRA", "Entrena un complemento pequeño en vez del modelo entero, así que el trabajo cabe en una sola GPU."),
+          t("Cheap fixes first", "Prompt, then your documents, then tuning. Tune only once you can show the first two fall short.", "Primero lo barato", "Prompt, luego tus documentos, luego ajuste. Ajusta solo cuando puedas mostrar que lo primero no alcanza."),
+        ],
+        res: [
+          r(0, "Hugging Face: LLM Course, fine-tuning", "https://huggingface.co/learn/llm-course/chapter11/1", "course", "Supervised fine-tuning and LoRA, hands-on.", "Fine-tuning supervisado y LoRA, con práctica.", false, 3),
+          r(1, "Hugging Face: Models", "https://huggingface.co/models", "tool", "Browse open models by task, size and licence.", "Explora modelos abiertos por tarea, tamaño y licencia.", false, 3),
+          r(2, "Hugging Face: PEFT", "https://huggingface.co/docs/peft/index", "docs", "The library behind LoRA and its relatives.", "La librería detrás de LoRA y sus parientes.", false, 3),
+          r(3, "Unsloth: Fine-tuning LLMs Guide", "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide", "read", "A practical walkthrough, from choosing a model to running the result.", "Un recorrido práctico, desde escoger el modelo hasta correr el resultado.", false, 3),
+        ],
+      },
+      {
+        id: "papers",
+        title: { en: "Reading papers & keeping up", es: "Leer papers y mantenerse al día" },
+        chips: [c("Never finished", "Nunca se termina")],
+        idea: {
+          en: "A paper is read in passes: first its shape, then its argument, and every detail only for the few that matter to you.",
+          es: "Un paper se lee por pasadas: primero su forma, luego su argumento, y cada detalle solo en los pocos que te importan.",
+        },
+        body: {
+          en: "The field moves every month, but the foundations in this route barely change. Follow a few good summaries, skim widely, and read deeply only what you'll use. Reproducing one small paper teaches more than skimming fifty.",
+          es: "El campo cambia cada mes, pero las bases de esta ruta casi no cambian. Sigue unos pocos buenos resúmenes, ojea mucho y lee a fondo solo lo que vayas a usar. Reproducir un paper pequeño enseña más que ojear cincuenta.",
+        },
+        terms: [
+          t("Three passes", "Title, abstract and figures; then the body, skipping proofs; then the details, as if you had to rebuild it.", "Tres pasadas", "Título, resumen y figuras; luego el cuerpo, saltando las demostraciones; luego los detalles, como si tuvieras que reconstruirlo."),
+          t("Preprint", "A paper posted on arXiv before review. Most of ML appears there first, and not all of it holds up.", "Preprint", "Un paper publicado en arXiv antes de que lo revisen. Casi todo el ML aparece ahí primero, y no todo se sostiene."),
+          t("Reproduce", "Rerun the code or rebuild the result. The surest way to learn what a paper really shows.", "Reproducir", "Volver a correr el código o reconstruir el resultado. La forma más segura de saber qué muestra de verdad un paper."),
+        ],
+        res: [
+          r(0, "S. Keshav: How to Read a Paper", "https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf", "read", "Three pages on the three-pass method.", "Tres páginas sobre el método de las tres pasadas.", false, 3),
+          r(1, "Hugging Face: Daily Papers", "https://huggingface.co/papers", "read", "New papers picked by the community every day, many with code and models.", "Papers nuevos escogidos por la comunidad cada día, muchos con código y modelos.", false, 3),
+          r(2, "Distill", "https://distill.pub/", "read", "No longer publishing, but its interactive explanations are still among the clearest.", "Ya no publica, pero sus explicaciones interactivas siguen entre las más claras.", false, 3),
+          r(3, "arXiv: Machine Learning, recent", "https://arxiv.org/list/cs.LG/recent", "read", "Where papers appear first. Skim the titles; nobody keeps up with all of it.", "Donde aparecen primero los papers. Ojea los títulos; nadie alcanza a seguirlo todo.", false, 3),
         ],
       },
     ],
   },
 ];
 
-/** Every resource gets a stable id, phase.module.index, which is what progress is saved under. */
-export const resId = (p: Phase, m: Module, i: number) => `${p.id}.${m.id}.${i}`;
+// ---- Slots
+// Visitors' progress is saved in their browser under ids made of slots: "ds.ml.2" for a
+// resource, "check.ds.0" for a self-check, "build.ds" for a phase's project. A slot belongs
+// to its item for good, wherever the item sits in the list, so resources and checks can be
+// reordered freely. A new item takes the next unused number. When one is taken out, add its
+// number to the module's `retired` (or the phase's `retiredChecks`) so it is never handed to
+// something else, which would tick it for everyone who had ticked the old one.
+// Slots run from 0 to 30: the progress code packs each module into one 31-bit number.
+// Phase and module ids are part of every saved id, so they never change either.
+
+export const resId = (p: Phase, m: Module, r: Resource) => `${p.id}.${m.id}.${r.n}`;
+export const checkId = (p: Phase, c: Check) => `check.${p.id}.${c.n}`;
+export const buildId = (p: Phase) => `build.${p.id}`;
+export const MAX_SLOT = 30;
+
+// fails the build when two items share a slot or a retired one comes back
+function checkSlots(list: { n: number }[], retired: number[] = [], where: string) {
+  const seen = new Set<number>();
+  for (const { n } of list) {
+    if (!Number.isInteger(n) || n < 0 || n > MAX_SLOT) throw new Error(`learn.ts: slot ${n} in ${where} is outside 0–${MAX_SLOT}`);
+    if (seen.has(n)) throw new Error(`learn.ts: slot ${n} is used twice in ${where}`);
+    if (retired.includes(n)) throw new Error(`learn.ts: slot ${n} in ${where} is retired; take the next unused number`);
+    seen.add(n);
+  }
+}
+const ids = new Set<string>();
+for (const p of phases) {
+  if (ids.has(p.id)) throw new Error(`learn.ts: phase id "${p.id}" is used twice`);
+  ids.add(p.id);
+  checkSlots(p.check, p.retiredChecks, `the self-check of ${p.id}`);
+  const mods = new Set<string>();
+  for (const m of p.modules) {
+    if (mods.has(m.id)) throw new Error(`learn.ts: module id "${m.id}" is used twice in ${p.id}`);
+    mods.add(m.id);
+    checkSlots(m.res, m.retired, `${p.id}.${m.id}`);
+  }
+}

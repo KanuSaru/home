@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { learn, phases, resId, type Module, type Phase } from "@/content/learn";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { buildId, checkId, learn, phases, resId, type Module, type Phase, type Resource } from "@/content/learn";
 import { useLang, useT } from "@/lib/i18n";
 import { config } from "@/content/site";
 import { NotesList, formatNoteDate } from "@/components/NotesPage";
@@ -16,27 +16,42 @@ type Done = Record<string, true>;
 
 const LEVEL_CLASS = { 1: "is-essential", 2: "is-reinforce", 3: "is-deeper" } as const;
 
-const ALL = phases.flatMap((p) => p.modules.flatMap((m) => m.res.map((r, i) => ({ id: resId(p, m, i), r, m, p }))));
-// ---- the progress code: every module's ticks as a small number, packed into one line of text.
-// "KL1." + base64 of "maths.stats=3~check.maths=5~…" (each number is a set of bits, one per item)
+const ALL = phases.flatMap((p) => p.modules.flatMap((m) => m.res.map((r) => ({ id: resId(p, m, r), r, m, p }))));
+
+// The essential steps in route order: each phase's level-1 resources, then its project.
+// They're what the progress bar counts and where "up next" points.
+type Step = { id: string; p: Phase } & ({ kind: "res"; r: Resource; m: Module } | { kind: "build" });
+const ESSENTIAL: Step[] = phases.flatMap((p) => [
+  ...p.modules.flatMap((m) => m.res.filter((r) => r.level === 1).map((r): Step => ({ kind: "res", id: resId(p, m, r), r, m, p }))),
+  { kind: "build", id: buildId(p), p } as Step,
+]);
+const EXTRA = ALL.filter((x) => x.r.level !== 1);
+// where a step lives on the page
+const stepTarget = (s: Step) => (s.kind === "res" ? `${s.p.id}-${s.m.id}` : `${s.p.id}-build`);
+
+// ---- the progress code: every group's ticks as one number, packed into a line of text.
+// "KL1." + base64 of "maths.stats=3~check.maths=5~build.maths=1~…". Each number is a set of
+// bits, one per slot (see "Slots" in content/learn.ts), so a code stays valid as the route
+// changes. Codes made before slots existed carry positions, which are the same numbers.
 const CODE_PREFIX = "KL1.";
-const GROUPS: { key: string; size: number }[] = [
-  ...phases.flatMap((p) => p.modules.map((m) => ({ key: `${p.id}.${m.id}`, size: m.res.length }))),
-  ...phases.map((p) => ({ key: `check.${p.id}`, size: p.check.length })),
+const GROUPS: { key: string; ids: Map<number, string> }[] = [
+  ...phases.flatMap((p) => p.modules.map((m) => ({ key: `${p.id}.${m.id}`, ids: new Map(m.res.map((r) => [r.n, resId(p, m, r)])) }))),
+  ...phases.map((p) => ({ key: `check.${p.id}`, ids: new Map(p.check.map((c) => [c.n, checkId(p, c)])) })),
+  ...phases.map((p) => ({ key: buildId(p), ids: new Map([[0, buildId(p)]]) })),
 ];
 
 function toCode(done: Done) {
   const parts: string[] = [];
   for (const g of GROUPS) {
     let mask = 0;
-    for (let i = 0; i < g.size; i++) if (done[`${g.key}.${i}`]) mask |= 1 << i;
+    for (const [slot, id] of g.ids) if (done[id]) mask |= 1 << slot;
     if (mask) parts.push(`${g.key}=${mask.toString(36)}`);
   }
   if (!parts.length) return "";
   return CODE_PREFIX + btoa(parts.join("~")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** The ticks a code holds, or null if it isn't one. Unknown modules are skipped, so old codes still load. */
+/** The ticks a code holds, or null if it isn't one. Unknown groups and slots are skipped, so old codes still load. */
 function fromCode(code: string): Done | null {
   const text = code.trim();
   if (!text.startsWith(CODE_PREFIX)) return null;
@@ -52,7 +67,7 @@ function fromCode(code: string): Done | null {
     const g = GROUPS.find((x) => x.key === key);
     const mask = parseInt(value ?? "", 36);
     if (!g || !Number.isFinite(mask)) continue;
-    for (let i = 0; i < g.size; i++) if (mask & (1 << i)) out[`${g.key}.${i}`] = true;
+    for (const [slot, id] of g.ids) if (mask & (1 << slot)) out[id] = true;
   }
   return Object.keys(out).length ? out : null;
 }
@@ -60,21 +75,57 @@ function fromCode(code: string): Done | null {
 // every term the modules define, with where it comes from
 const TERMS = phases.flatMap((p) => p.modules.flatMap((m) => (m.terms ?? []).map((x) => ({ ...x, p, m }))));
 
-const ESSENTIAL = ALL.filter((x) => x.r.level === 1);
-const EXTRA = ALL.filter((x) => x.r.level !== 1);
+// the essentials done in a phase (its project included) or in one module
+function count(done: Done, p: Phase, m?: Module) {
+  const steps = ESSENTIAL.filter((s) => s.p === p && (!m || (s.kind === "res" && s.m === m)));
+  return { d: steps.filter((s) => done[s.id]).length, n: steps.length };
+}
 
-// counts the essentials (level 1) unless told to count everything
-function count(done: Done, p: Phase, m?: Module, all = false) {
-  const mods = m ? [m] : p.modules;
-  let d = 0;
-  let n = 0;
-  for (const mod of mods)
-    mod.res.forEach((r, i) => {
-      if (!all && r.level !== 1) return;
-      n++;
-      if (done[resId(p, mod, i)]) d++;
-    });
-  return { d, n };
+// ---- search: accents and case don't matter, so "regresion" finds "regresión"
+const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Where `q` (already folded) occurs in `text`, as [start, end) pairs in the original text. */
+function findAll(text: string, q: string): [number, number][] {
+  if (!q) return [];
+  // fold one character at a time, remembering where each folded character came from
+  let folded = "";
+  const from: number[] = [];
+  const to: number[] = [];
+  for (let i = 0; i < text.length; ) {
+    const ch = String.fromCodePoint(text.codePointAt(i)!);
+    for (const f of fold(ch)) {
+      folded += f;
+      from.push(i);
+      to.push(i + ch.length);
+    }
+    i += ch.length;
+  }
+  const out: [number, number][] = [];
+  for (let at = folded.indexOf(q); at !== -1; at = folded.indexOf(q, at + q.length)) out.push([from[at], to[at + q.length - 1]]);
+  return out;
+}
+
+// the folded search text, for every piece of text below that marks what matched
+const QueryCtx = createContext("");
+
+/** Text with whatever matches the search marked. */
+function Hl({ children }: { children: string }) {
+  const q = useContext(QueryCtx);
+  const hits = findAll(children, q);
+  if (!hits.length) return <>{children}</>;
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  hits.forEach(([a, b], i) => {
+    if (a > last) parts.push(children.slice(last, a));
+    parts.push(
+      <mark key={i} className="hl">
+        {children.slice(a, b)}
+      </mark>,
+    );
+    last = b;
+  });
+  parts.push(children.slice(last));
+  return <>{parts}</>;
 }
 
 /** A row of cells, filled from the left. */
@@ -167,7 +218,9 @@ function ModuleBlock({
   return (
     <article className="module" id={`${p.id}-${m.id}`}>
       <div className="module-head">
-        <h3 className="row-name">{t(m.title)}</h3>
+        <h3 className="row-name">
+          <Hl>{t(m.title)}</Hl>
+        </h3>
         {n > 0 ? (
           <span className="readout">
             {d}/{n}
@@ -185,24 +238,33 @@ function ModuleBlock({
           ))}
         </p>
       )}
-      <p className="idea">{t(m.idea)}</p>
-      {m.body && <p className="small muted">{t(m.body)}</p>}
+      <p className="idea">
+        <Hl>{t(m.idea)}</Hl>
+      </p>
+      {m.body && (
+        <p className="small muted">
+          <Hl>{t(m.body)}</Hl>
+        </p>
+      )}
       {m.terms && (
         <dl className="terms">
           {m.terms.map((x) => (
             <div key={x.term.en}>
-              <dt>{t(x.term)}</dt>
-              <dd>{t(x.def)}</dd>
+              <dt>
+                <Hl>{t(x.term)}</Hl>
+              </dt>
+              <dd>
+                <Hl>{t(x.def)}</Hl>
+              </dd>
             </div>
           ))}
         </dl>
       )}
       <ul className="res">
-        {m.res
-          .map((r, i) => ({ r, i }))
-          .sort((a, b) => a.r.level - b.r.level)
-          .map(({ r, i }) => {
-          const id = resId(p, m, i);
+        {[...m.res]
+          .sort((a, b) => a.level - b.level)
+          .map((r) => {
+          const id = resId(p, m, r);
           const on = !!done[id];
           const box = `res-${id.replace(/\./g, "-")}`;
           return (
@@ -222,13 +284,15 @@ function ModuleBlock({
                     </span>
                   )}
                   <a href={r.url} target="_blank" rel="noopener noreferrer">
-                    {r.name}
+                    <Hl>{r.name}</Hl>
                   </a>
                   <span className="tag">{t(learn.labels.types[r.type])}</span>
                   <span className="tag tag-level">{t(learn.levels.list[r.level - 1].tag)}</span>
                   {r.start && <span className="sr-only">{t(learn.labels.start)}</span>}
                 </p>
-                <p className="small muted">{t(r.desc)}</p>
+                <p className="small muted">
+                  <Hl>{t(r.desc)}</Hl>
+                </p>
               </div>
             </li>
           );
@@ -308,12 +372,12 @@ function Glossary({ go }: { go: (target: string) => void }) {
   const g = learn.glossary;
   const [shown, setShown] = useState(false);
   const [filter, setFilter] = useState("");
-  const f = filter.trim().toLowerCase();
+  const f = fold(filter.trim());
   const terms = useMemo(
     () =>
       [...TERMS]
         .sort((a, b) => a.term[lang].localeCompare(b.term[lang], lang))
-        .filter((x) => !f || `${x.term[lang]} ${x.term.en} ${x.def[lang]}`.toLowerCase().includes(f)),
+        .filter((x) => !f || fold(`${x.term[lang]} ${x.term.en} ${x.def[lang]}`).includes(f)),
     [lang, f],
   );
   return (
@@ -329,11 +393,13 @@ function Glossary({ go }: { go: (target: string) => void }) {
             <span className="small muted">{t(g.lede)}</span>
           </p>
         </div>
-        <button type="button" className="phase-toggle" aria-expanded={shown} aria-controls="glossary-body" onClick={() => setShown((v) => !v)}>
-          <span aria-hidden="true">{shown ? "–" : "+"}</span>
-          {t(shown ? learn.fold.close : learn.fold.open)}
-          <span className="sr-only">: {t(g.title)}</span>
-        </button>
+        <div className="phase-side">
+          <button type="button" className="phase-toggle" aria-expanded={shown} aria-controls="glossary-body" onClick={() => setShown((v) => !v)}>
+            <span aria-hidden="true">{shown ? "–" : "+"}</span>
+            {t(shown ? learn.fold.close : learn.fold.open)}
+            <span className="sr-only">: {t(g.title)}</span>
+          </button>
+        </div>
       </header>
       <div id="glossary-body" className="phase-body" hidden={!shown}>
         <div className="learn-tools">
@@ -342,12 +408,15 @@ function Glossary({ go }: { go: (target: string) => void }) {
         {terms.length === 0 ? (
           <p className="empty">{t(g.none)}</p>
         ) : (
+          <QueryCtx.Provider value={f}>
           <dl className="glossary">
             {terms.map((x) => (
               <div key={`${x.p.id}.${x.m.id}.${x.term.en}`}>
-                <dt>{t(x.term)}</dt>
+                <dt>
+                  <Hl>{t(x.term)}</Hl>
+                </dt>
                 <dd>
-                  {t(x.def)}{" "}
+                  <Hl>{t(x.def)}</Hl>{" "}
                   <span className="small muted">
                     {t(g.from)}{" "}
                     <a href={`#${x.p.id}-${x.m.id}`} onClick={() => go(`${x.p.id}-${x.m.id}`)}>
@@ -358,6 +427,7 @@ function Glossary({ go }: { go: (target: string) => void }) {
               </div>
             ))}
           </dl>
+          </QueryCtx.Provider>
         )}
       </div>
     </section>
@@ -378,6 +448,8 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
   const go = useCallback((target: string) => {
     const phase = target.split("-")[0];
     if (!phases.some((p) => p.id === phase)) return;
+    // a search can hide the target (a project, or a module that didn't match), so it ends here
+    setQuery("");
     setOpen((o) => ({ ...o, [phase]: true }));
     // after the phase has unfolded
     requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "start" })));
@@ -390,7 +462,7 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
       if (saved && typeof saved === "object") setDone(saved);
       setHide(localStorage.getItem(HIDE_KEY) === "1");
       // unfold the phase with the first thing still to do
-      const first = ESSENTIAL.find((x) => !(saved && saved[x.id])) ?? ALL[0];
+      const first = ESSENTIAL.find((x) => !(saved && saved[x.id])) ?? ESSENTIAL[0];
       setOpen({ [first.p.id]: true });
     } catch {
       setOpen({ [phases[0].id]: true });
@@ -439,7 +511,7 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
   };
 
   // search looks at the visible language and English, so names and terms both match
-  const q = query.trim().toLowerCase();
+  const q = fold(query.trim());
   const matches = useMemo(() => {
     if (!q) return null;
     const out = new Set<string>();
@@ -448,8 +520,8 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
         const texts = [m.title, m.idea, m.body, ...(m.terms ?? []).flatMap((x) => [x.term, x.def]), ...m.res.map((r) => r.desc)]
           .filter(Boolean)
           .flatMap((x) => [x!.en, x![lang]]);
-        const hay = [...texts, ...m.res.map((r) => r.name), ...m.res.map((r) => t(learn.labels.types[r.type]))].join(" ").toLowerCase();
-        if (hay.includes(q)) out.add(`${p.id}.${m.id}`);
+        const hay = [...texts, ...m.res.map((r) => r.name), ...m.res.map((r) => t(learn.labels.types[r.type]))].join(" ");
+        if (fold(hay).includes(q)) out.add(`${p.id}.${m.id}`);
       }
     return out;
   }, [q, lang, t]);
@@ -460,7 +532,6 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
   const extras = EXTRA.filter((x) => done[x.id]).length;
   const next = ESSENTIAL.find((x) => !done[x.id]);
   const label = t(learn.progress.count, { d: finished, n: total });
-  const anyShown = !matches || matches.size > 0;
 
   return (
     <div className={`learn ${hide ? "hide-done" : ""}`}>
@@ -566,8 +637,7 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
 
         <section className="panel wide learn-progress">
           <h2 className="panel-title">
-            {t(learn.progress.title)}{" "}
-            <span className="tag">{label}</span>
+            <span className="nowrap">{t(learn.progress.title)}</span> <span className="tag">{label}</span>
           </h2>
           <Cells d={finished} n={total} label={label} />
           <p className="small muted">{t(learn.progress.extras, { d: extras, n: EXTRA.length })}</p>
@@ -575,12 +645,14 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
             {next ? (
               <>
                 <span className="widget-title">{t(learn.progress.next)}</span>
-                <a href={`#${next.p.id}-${next.m.id}`} onClick={() => go(`${next.p.id}-${next.m.id}`)}>
-                  {next.r.name}
+                <a href={`#${stepTarget(next)}`} onClick={() => go(stepTarget(next))}>
+                  {next.kind === "res" ? next.r.name : `${t(learn.labels.project)}: ${t(next.p.title)}`}
                 </a>
-                <span className="muted small">
-                  {t(next.p.short)} · {t(next.m.title)}
-                </span>
+                {next.kind === "res" && (
+                  <span className="muted small">
+                    {t(next.p.short)} · {t(next.m.title)}
+                  </span>
+                )}
               </>
             ) : (
               <span>{t(learn.progress.allDone)}</span>
@@ -588,7 +660,7 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
           </p>
           {next && finished > 0 && (
             <p>
-              <a className="cv-button" href={`#${next.p.id}-${next.m.id}`} onClick={() => go(`${next.p.id}-${next.m.id}`)}>
+              <a className="cv-button" href={`#${stepTarget(next)}`} onClick={() => go(stepTarget(next))}>
                 {t(learn.fold.resume)}
               </a>
             </p>
@@ -612,6 +684,12 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
               {armed ? t(learn.progress.confirm) : t(learn.progress.reset)}
             </button>
           </div>
+          <p className="small search-count" role="status">
+            {matches &&
+              (matches.size === 0
+                ? t(learn.progress.none)
+                : t(matches.size === 1 ? learn.progress.found1 : learn.progress.found, { n: matches.size }))}
+          </p>
           <Backup done={done} onLoad={save} />
         </section>
 
@@ -645,24 +723,38 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
                         </span>
                       ))}
                     <span className="tag">{t(p.when)}</span>
-                    <span className="readout">
-                      {d}/{n}
-                    </span>
                   </p>
+                  {/* a folded phase still says what's inside, and each name opens it there */}
+                  {!isOpen && (
+                    <ul className="phase-mods" aria-label={t(learn.labels.inside)}>
+                      {p.modules.map((m) => (
+                        <li key={m.id}>
+                          <a href={`#${p.id}-${m.id}`} onClick={() => go(`${p.id}-${m.id}`)}>
+                            {t(m.title)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-                {!q && (
-                  <button
-                    type="button"
-                    className="phase-toggle"
-                    aria-expanded={isOpen}
-                    aria-controls={`${p.id}-body`}
-                    onClick={() => setOpen((o) => ({ ...o, [p.id]: !o[p.id] }))}
-                  >
-                    <span aria-hidden="true">{isOpen ? "–" : "+"}</span>
-                    {t(isOpen ? learn.fold.close : learn.fold.open)}
-                    <span className="sr-only">: {t(p.title)}</span>
-                  </button>
-                )}
+                <div className="phase-side">
+                  <span className="readout" title={t(learn.progress.count, { d, n })}>
+                    {d}/{n}
+                  </span>
+                  {!q && (
+                    <button
+                      type="button"
+                      className="phase-toggle"
+                      aria-expanded={isOpen}
+                      aria-controls={`${p.id}-body`}
+                      onClick={() => setOpen((o) => ({ ...o, [p.id]: !o[p.id] }))}
+                    >
+                      <span aria-hidden="true">{isOpen ? "–" : "+"}</span>
+                      {t(isOpen ? learn.fold.close : learn.fold.open)}
+                      <span className="sr-only">: {t(p.title)}</span>
+                    </button>
+                  )}
+                </div>
               </header>
 
               {/* folded phases stay in the page (hidden), so links and search engines still find them */}
@@ -670,14 +762,25 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
               {!q && p.extra === "maths" && <MathsExtra />}
               {!q && p.extra === "ai" && <AiExtra />}
 
-              {mods.map((m) => (
-                <ModuleBlock key={m.id} p={p} m={m} done={done} toggle={toggle} />
-              ))}
+              <QueryCtx.Provider value={q}>
+                {mods.map((m) => (
+                  <ModuleBlock key={m.id} p={p} m={m} done={done} toggle={toggle} />
+                ))}
+              </QueryCtx.Provider>
 
+              {/* the phase's project: an essential step like any other, so it can be ticked */}
               {!q && (
-                <div className="build">
-                  <p className="widget-title">{t(learn.labels.build)}</p>
+                <div id={`${p.id}-build`} className={`build ${done[buildId(p)] ? "is-done" : ""}`}>
+                  <label className="check">
+                    <input type="checkbox" checked={!!done[buildId(p)]} onChange={() => toggle(buildId(p))} />
+                    <span className="box" aria-hidden="true">
+                      <Check />
+                    </span>
+                    <span className="widget-title">{t(learn.labels.build)}</span>
+                    <span className="sr-only">: {t(p.title)}</span>
+                  </label>
                   <p>{t(p.build)}</p>
+                  <p className="small muted">{t(learn.labels.buildNote)}</p>
                 </div>
               )}
 
@@ -686,8 +789,8 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
                   <p className="row-name">{t(learn.check.title)}</p>
                   <p className="small muted">{t(learn.check.text)}</p>
                   <ul>
-                    {p.check.map((c, i) => {
-                      const id = `check.${p.id}.${i}`;
+                    {p.check.map((c) => {
+                      const id = checkId(p, c);
                       return (
                         <li key={id}>
                           <label className="check">
@@ -708,7 +811,6 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
           );
         })}
 
-        {!anyShown && <p className="empty wide">{t(learn.progress.none)}</p>}
 
         {!q && <Glossary go={go} />}
 

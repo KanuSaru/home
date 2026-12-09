@@ -116,8 +116,14 @@ in `public/notes/` and write `![what it shows](/notes/picture.png)`).
 The whole route is data in `content/learn.ts`: phases, modules, resources with their
 priority level (1 essential, 2 reinforcement, 3 go deeper), self-checks and the glossary.
 Update `reviewed` there when you go through it again. Visitors' progress stays in their
-own browser, and the progress code lets them carry it to another one. Don't reorder the
-resources inside a module: progress is saved by position.
+own browser, and the progress code lets them carry it to another one. Each phase's project
+counts as an essential step.
+
+Progress is saved by slot: the first argument of `r(…)`, and `n` on each self-check. A slot
+belongs to its item for good, so items can be reordered freely. A new one takes the next
+unused number; when you take one out, add its number to the module's `retired` (or the
+phase's `retiredChecks`) so it's never reused. Never rename a phase or module `id`. The build
+fails if two items share a slot.
 
 ### Journal
 

@@ -123,8 +123,15 @@ Después escribe normal: títulos con `##`, párrafos, listas con `-`, `**negrit
 Toda la ruta son datos en `content/learn.ts`: fases, módulos, recursos con su nivel de
 prioridad (1 esencial, 2 refuerzo, 3 para profundizar), autoevaluaciones y el glosario.
 Actualiza `reviewed` ahí cuando la vuelvas a revisar. El progreso de cada visitante se queda
-en su propio navegador, y el código de progreso le permite llevarlo a otro. No reordenes
-los recursos dentro de un módulo: el progreso se guarda por posición.
+en su propio navegador, y el código de progreso le permite llevarlo a otro. El proyecto de
+cada fase cuenta como un paso esencial.
+
+El progreso se guarda por casilla (slot): el primer argumento de `r(…)` y el `n` de cada
+autoevaluación. Una casilla le pertenece a su elemento para siempre, así que se pueden
+reordenar sin problema. Uno nuevo toma el siguiente número sin usar; cuando quites uno,
+agrega su número al `retired` del módulo (o al `retiredChecks` de la fase) para que nunca
+se reutilice. Nunca cambies el `id` de una fase o un módulo. El build falla si dos elementos
+comparten casilla.
 
 ### Diario
 

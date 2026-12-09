@@ -2428,6 +2428,11 @@ main {
   .terms {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* an odd count: the last term takes the whole row instead of leaving an empty cell */
+  .terms > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .terms > div {
@@ -2862,15 +2867,109 @@ main {
   display: none;
 }
 
+/* the phase's count of essentials sits with its open/close button, not among the tags */
+.phase-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+}
+
+.phase-side .readout {
+  color: var(--ash);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
 @media (max-width: 34rem) {
   .phase-head {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .phase-toggle {
+  /* on a phone: the button on the left, the count across from it */
+  .phase-side {
     grid-column: 1 / -1;
-    justify-self: start;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
   }
+}
+
+/* a folded phase lists its modules, so you can see what's inside without opening it */
+.phase-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  color: var(--ash);
+}
+
+/* the dot trails each name, so a wrapped line never starts with one */
+.phase-mods li:not(:last-child)::after {
+  content: "·";
+  margin: 0 0.5rem;
+  color: var(--ash);
+}
+
+.phase-mods a {
+  color: var(--ash);
+  text-decoration-color: var(--rule);
+}
+
+.phase-mods a:hover {
+  color: var(--bone);
+  text-decoration-color: var(--blue);
+}
+
+/* the title and its count: the count drops below rather than splitting the title */
+.learn-progress .panel-title {
+  flex-wrap: wrap;
+  row-gap: 0.4rem;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* what the search matched */
+mark.hl {
+  color: var(--bone);
+  background: rgba(115, 144, 255, 0.32);
+  box-shadow: 0 1px 0 var(--blue);
+}
+
+.search-count {
+  color: var(--ash);
+}
+
+/* empty, it stays in the page (out of sight) so screen readers announce what appears in it */
+.search-count:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* the project at the end of a phase: ticked like a resource */
+.build {
+  scroll-margin-top: 1rem;
+}
+
+.build .check {
+  align-self: start;
+}
+
+.build.is-done {
+  border-style: solid;
+  border-color: var(--rule);
+}
+
+.build.is-done > p:not(.small) {
+  color: var(--ash);
 }
 
 .tag-time {
