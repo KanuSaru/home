@@ -1,6 +1,7 @@
 // The updates log: what changed on the site, newest first.
 // The sidebar shows the latest three; /updates/ shows them all.
 // Add an entry at the top: { date: "2026-11-15", text: { en: "…", es: "…" } }
+// One entry per date: if the top entry already has today's date, add to its text.
 
 import type { L } from "./site";
 
@@ -39,70 +40,28 @@ export const updates: Update[] = [
     date: "2026-11-09",
     text: {
       en: "The journal is now a sealed envelope: solve the riddle, the wax seal breaks, and the entries read as handwritten letters. Also: the songs I've played most this month in the Music widget, a new note on how to learn to code when AI can write it for you, and a longer one on maths.",
-      es: "El diario ahora es un sobre sellado: resuelve el acertijo, el sello de cera se rompe y las entradas se leen como cartas escritas a mano. Además: las canciones que más he escuchado este mes en el widget de Música una nota nueva sobre cómo aprender a programar cuando la IA puede hacerlo por ti, y una versión más completa de la de matemáticas.",
+      es: "El diario ahora es un sobre sellado: resuelve el acertijo, el sello de cera se rompe y las entradas se leen como cartas escritas a mano. Además: las canciones que más he escuchado este mes en el widget de Música, una nota nueva sobre cómo aprender a programar cuando la IA puede hacerlo por ti, y una versión más completa de la de matemáticas.",
     },
   },
   {
     date: "2026-11-02",
     text: {
-      en: "A new note to read before Learn ML: why machine learning needs maths.",
-      es: "Una nota nueva para leer antes de Aprende ML: por qué el machine learning necesita matemáticas.",
-    },
-  },
-  {
-    date: "2026-11-02",
-    text: {
-      en: "Every page now has its own Spanish address (/es/…), so the Spanish version can be found and shared. The switch at the top takes you to it.",
-      es: "Cada página tiene ahora su propia dirección en español (/es/…), así la versión en español se puede encontrar y compartir. El botón de arriba te lleva a ella.",
-    },
-  },
-  {
-    date: "2026-11-02",
-    text: {
-      en: "New page: Learn ML, a free route into machine learning with checklists that remember your progress.",
-      es: "Página nueva: Aprende ML, una ruta gratis hacia el machine learning con listas que recuerdan tu progreso.",
-    },
-  },
-  {
-    date: "2026-11-02",
-    text: {
-      en: 'Meet my daily driver: the Steam Deck. It now turns in 3D on the “Me” page. Drag it around. It’s drawn by dither-model, a new package that turns any STL into 1-bit pixel art.',
-      es: 'Les presento a mi compañera: la Steam Deck. Ahora gira en 3D en la página “Yo”; pueden arrastrarla. La dibuja dither-model, un paquete nuevo que convierte cualquier STL en pixel art de 1 bit.',
+      en: "Meet my daily driver: the Steam Deck. It now turns in 3D on the “Me” page. Drag it around. It’s drawn by dither-model, a new package that turns any STL into 1-bit pixel art. New page too: Learn ML, a free route into machine learning with checklists that remember your progress, and a note to read before it: why machine learning needs maths. And every page now has its own Spanish address (/es/…), so the Spanish version can be found and shared. The switch at the top takes you to it.",
+      es: "Les presento a mi compañera: la Steam Deck. Ahora gira en 3D en la página “Yo”; pueden arrastrarla. La dibuja dither-model, un paquete nuevo que convierte cualquier STL en pixel art de 1 bit. También hay página nueva: Aprende ML, una ruta gratis hacia el machine learning con listas que recuerdan tu progreso, y una nota para leer antes: por qué el machine learning necesita matemáticas. Y cada página tiene ahora su propia dirección en español (/es/…), así la versión en español se puede encontrar y compartir. El botón de arriba te lleva a ella.",
     },
   },
   {
     date: "2026-11-01",
     text: {
-      en: "Brought over ideas from my first site on Nekoweb: a guestbook, this updates log, my mood, the quote under my name, and a button to link to me.",
-      es: "Traje ideas de mi primer sitio en Nekoweb: un libro de visitas, este registro de cambios, mi estado de ánimo, la frase bajo mi nombre y un botón para enlazarme.",
-    },
-  },
-  {
-    date: "2026-11-01",
-    text: {
-      en: "A music player in the sidebar. It's its own package now, dither-player, for anyone who wants one.",
-      es: "Un reproductor de música en la barra lateral. Ahora es su propio paquete, dither-player, para quien quiera uno.",
+      en: "Brought over ideas from my first site on Nekoweb: a guestbook, this updates log, my mood, the quote under my name, and a button to link to me. There's also a music player in the sidebar, now its own package, dither-player, for anyone who wants one.",
+      es: "Traje ideas de mi primer sitio en Nekoweb: un libro de visitas, este registro de cambios, mi estado de ánimo, la frase bajo mi nombre y un botón para enlazarme. También hay un reproductor de música en la barra lateral, que ahora es su propio paquete, dither-player, para quien quiera uno.",
     },
   },
   {
     date: "2026-10-31",
     text: {
-      en: "Notes are open, starting with how dither-moon draws the Moon. They have an RSS feed too.",
-      es: "Las notas están abiertas, empezando por cómo dither-moon dibuja la Luna. También tienen feed RSS.",
-    },
-  },
-  {
-    date: "2026-10-31",
-    text: {
-      en: "The journal has its first entry. Solve the riddle to read it.",
-      es: "El diario tiene su primera entrada. Resuelve el acertijo para leerla.",
-    },
-  },
-  {
-    date: "2026-10-31",
-    text: {
-      en: "A Work page, with my CVs to download.",
-      es: "Una página de trabajo, con mis CV para descargar.",
+      en: "A Work page, with my CVs to download. The journal has its first entry: solve the riddle to read it. And notes are open, starting with how dither-moon draws the Moon. They have an RSS feed too.",
+      es: "Una página de trabajo, con mis CV para descargar. El diario tiene su primera entrada: resuelve el acertijo para leerla. Y las notas están abiertas, empezando por cómo dither-moon dibuja la Luna. También tienen feed RSS.",
     },
   },
 ];
