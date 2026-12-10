@@ -208,7 +208,7 @@ export const home = {
 };
 
 export type Project = {
-  name: string;
+  name: L;
   kind: L;
   year: string;
   text: L;
@@ -218,7 +218,7 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    name: "Breast cancer segmentation",
+    name: { en: "Breast cancer segmentation", es: "Segmentación de cáncer de mama" },
     kind: { en: "Research", es: "Investigación" },
     year: "2024–26",
     text: {
@@ -231,7 +231,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "Bias in language models",
+    name: { en: "Bias in language models", es: "Sesgos en modelos de lenguaje" },
     kind: { en: "Research", es: "Investigación" },
     year: "2026",
     text: {
@@ -241,7 +241,7 @@ export const projects: Project[] = [
     links: [{ label: { en: "Code", es: "Código" }, href: "https://github.com/KanuSaru/afrocolombian-ai-bias" }],
   },
   {
-    name: "dither-moon",
+    name: { en: "dither-moon", es: "dither-moon" },
     kind: { en: "Library", es: "Librería" },
     year: "2026",
     text: {
@@ -255,7 +255,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "Frostvale SQL",
+    name: { en: "Frostvale SQL", es: "Frostvale SQL" },
     kind: { en: "Game", es: "Juego" },
     year: "2026",
     text: {
@@ -268,7 +268,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "Living Dex Planner",
+    name: { en: "Living Dex Planner", es: "Living Dex Planner" },
     kind: { en: "Tool", es: "Herramienta" },
     year: "2026",
     text: {
@@ -281,7 +281,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "OTP sign-in API",
+    name: { en: "OTP sign-in API", es: "API de inicio de sesión con OTP" },
     kind: { en: "Backend", es: "Backend" },
     year: "2026",
     text: {

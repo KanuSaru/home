@@ -53,9 +53,9 @@ export function HomePage({ notes = [] }: { notes?: NoteSummary[] }) {
         </h2>
         <ul className="made">
           {projects.map((p) => (
-            <li key={p.name}>
+            <li key={p.name.en}>
               <div className="made-head">
-                <h3>{p.name}</h3>
+                <h3>{t(p.name)}</h3>
                 <span className="readout">
                   {t(p.kind)}, {p.year}
                 </span>
