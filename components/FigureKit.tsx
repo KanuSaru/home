@@ -107,7 +107,12 @@ function Stats({ items }: { items: { k: string; v: React.ReactNode; hi?: boolean
 
 /** A formula with its numbers filled in: one line, scrolls sideways if it must, never wraps. */
 function Formula({ children }: { children: React.ReactNode }) {
-  return <p className="fx-formula">{children}</p>;
+  // one wrapper, so on a phone (where the box is a grid, to center it) the formula stays one piece of text
+  return (
+    <p className="fx-formula">
+      <span>{children}</span>
+    </p>
+  );
 }
 
 // which figure this is, as content/experiments.ts names it; LlmFigure sets it

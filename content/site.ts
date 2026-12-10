@@ -212,7 +212,8 @@ export type Project = {
   kind: L;
   year: string;
   text: L;
-  links?: { label: L; href: string }[];
+  /** an outside address opens in a new tab; `note` is a note's slug, opened on the site in the page's language */
+  links: ({ label: L; href: string; note?: never } | { label: L; note: string; href?: never })[];
 };
 
 export const projects: Project[] = [
@@ -224,6 +225,10 @@ export const projects: Project[] = [
       en: "U-Net models that outline tumors in breast ultrasound images. Two publications and five conferences.",
       es: "Modelos U-Net que delinean tumores en imágenes de ultrasonido de mama. Dos publicaciones y cinco congresos.",
     },
+    links: [
+      { label: { en: "Paper", es: "Artículo" }, href: "https://doi.org/10.22490/25394088.10453" },
+      { label: { en: "Code", es: "Código" }, href: "https://github.com/KanuSaru/breast-ultrasound-unet" },
+    ],
   },
   {
     name: "Bias in language models",
@@ -233,15 +238,21 @@ export const projects: Project[] = [
       en: "How large language models represent Afro-Colombian people, across race and gender.",
       es: "Cómo los modelos de lenguaje representan a las personas afrocolombianas, cruzando raza y género.",
     },
+    links: [{ label: { en: "Code", es: "Código" }, href: "https://github.com/KanuSaru/afrocolombian-ai-bias" }],
   },
   {
-    name: "ML framework in C",
-    kind: { en: "From scratch", es: "Desde cero" },
+    name: "dither-moon",
+    kind: { en: "Library", es: "Librería" },
     year: "2026",
     text: {
-      en: "Machine learning written in plain C, to see what training really does underneath the libraries.",
-      es: "Machine learning escrito en C puro, para ver qué hace realmente el entrenamiento debajo de las librerías.",
+      en: "The Moon at its real phase as 1-bit pixel art, from NASA's maps. It's the moon on this page.",
+      es: "La Luna en su fase real como pixel art de 1 bit, a partir de los mapas de la NASA. Es la luna de esta página.",
     },
+    links: [
+      { label: { en: "How it works", es: "Cómo funciona" }, note: "how-dither-moon-draws-the-moon" },
+      { label: { en: "Code", es: "Código" }, href: "https://github.com/KanuSaru/dither-moon" },
+      { label: { en: "npm", es: "npm" }, href: "https://www.npmjs.com/package/dither-moon" },
+    ],
   },
   {
     name: "Frostvale SQL",

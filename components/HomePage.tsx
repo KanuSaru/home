@@ -3,7 +3,7 @@
 import { config, home, projects, widgets } from "@/content/site";
 import { TapedPhoto } from "@/components/TapedPhoto";
 import { useT } from "@/lib/i18n";
-import { PageLink } from "@/lib/route";
+import { NoteLink, PageLink } from "@/lib/route";
 import { LilyScene } from "@/components/LilyScene";
 import { DitherMoon } from "dither-moon/react";
 import { MoonReadout } from "@/components/Widgets";
@@ -61,15 +61,19 @@ export function HomePage({ notes = [] }: { notes?: NoteSummary[] }) {
                 </span>
               </div>
               <p className="small">{t(p.text)}</p>
-              {p.links && (
-                <p className="made-links">
-                  {p.links.map((l) => (
+              <p className="made-links">
+                {p.links.map((l) =>
+                  l.note ? (
+                    <NoteLink key={l.note} slug={l.note}>
+                      {t(l.label)}
+                    </NoteLink>
+                  ) : (
                     <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
                       {t(l.label)}
                     </a>
-                  ))}
-                </p>
-              )}
+                  ),
+                )}
+              </p>
             </li>
           ))}
         </ul>
