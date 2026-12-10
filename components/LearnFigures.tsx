@@ -7,23 +7,18 @@
 //   ::loop       learn syntax ⇄ build projects
 //   ::projects   what an AI answers when asked for project ideas
 //   ::karaoke    three voices, mixed recordings, ICA, each voice alone
-//   ::bell       the bell curve
 //   ::houses     a small table of houses: rows and columns, a matrix
 //   ::trend      height against weight for two groups: two columns saying the same thing
-//   ::pca        a cloud of points with its two principal directions
 //   ::compare    PCA next to ICA
-//   ::curves     a straight line and a parabola
-//   ::descent    gradient descent stepping down a curve (it moves)
 //   ::landscape  a loss landscape in 3D, with a deep valley and a shallow one
 //
 // Each takes caption="…". The words inside the drawings follow the page's language.
 
-import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
 
 type P = Record<string, string>;
 type Lang = "en" | "es";
-const tr = (lang: Lang, en: string, es: string) => (lang === "es" ? es : en);
+export const tr = (lang: Lang, en: string, es: string) => (lang === "es" ? es : en);
 
 function Figure({ p, label, children, wide }: { p: P; label: string; children: React.ReactNode; wide?: boolean }) {
   return (
@@ -37,7 +32,7 @@ function Figure({ p, label, children, wide }: { p: P; label: string; children: R
 }
 
 /** Arrowheads, shared by the drawings (each SVG needs its own copy). */
-function Arrows() {
+export function Arrows() {
   return (
     <defs>
       <marker id="dg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -54,7 +49,7 @@ function Arrows() {
 }
 
 // the same "random" numbers on every visit and on the server, so drawings never jump
-function seeded(seed: number) {
+export function seeded(seed: number) {
   let s = seed >>> 0;
   return () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
@@ -183,31 +178,6 @@ function Karaoke({ p }: { p: P }) {
   );
 }
 
-// ------------------------------------------------------------------ bell curve
-
-function Bell({ p }: { p: P }) {
-  const { lang } = useLang();
-  const pts = Array.from({ length: 89 }, (_, i) => {
-    const x = 40 + i * 5;
-    const z = (x - 260) / 78;
-    return `${i ? "L" : "M"}${x} ${(196 - 150 * Math.exp(-0.5 * z * z)).toFixed(1)}`;
-  }).join("");
-  return (
-    <Figure p={p} label={tr(lang, "A bell curve: most values sit near the middle", "Una campana de Gauss: la mayoría de valores está cerca del centro")}>
-      <svg viewBox="0 0 520 226">
-        <path className="dg-line dg-ash" d="M30 196H490" />
-        <path className="dg-line dg-dash dg-ash" d="M260 46V196" />
-        <path className="dg-line dg-thick" d={pts} />
-        <rect className="dg-solid dg-blue" x="256" y="42" width="8" height="8" />
-        <path className="dg-line dg-thin dg-ash" d="M268 44L318 26" />
-        <text className="dg-m" x="324" y="22">{tr(lang, "mean, median", "media, mediana")}</text>
-        <text className="dg-m" x="324" y="40">{tr(lang, "and mode", "y moda")}</text>
-        <text className="dg-m" x="260" y="218" textAnchor="middle">{tr(lang, "most values are here", "casi todos los valores están aquí")}</text>
-      </svg>
-    </Figure>
-  );
-}
-
 // ------------------------------------------------------------------ houses (a matrix)
 
 function Houses({ p }: { p: P }) {
@@ -290,42 +260,6 @@ function Trend({ p }: { p: P }) {
   );
 }
 
-// ------------------------------------------------------------------ PCA
-
-const CLOUD = (() => {
-  const r = seeded(11);
-  const gauss = () => (r() + r() + r() + r() - 2) * 1.2;
-  return Array.from({ length: 110 }, () => {
-    const a = gauss() * 98, b = gauss() * 17;
-    // along (0.8, -0.6) on screen (up and to the right), and across it
-    return [260 + a * 0.8 - b * 0.6, 150 - a * 0.6 - b * 0.8];
-  });
-})();
-
-function Pca({ p }: { p: P }) {
-  const { lang } = useLang();
-  const t = (en: string, es: string) => tr(lang, en, es);
-  return (
-    <Figure p={p} label={t("A cloud of points stretched along one direction; PC1 follows it, PC2 is the small leftover across it", "Una nube de puntos estirada en una dirección; PC1 la sigue, PC2 es el pequeño sobrante que la cruza")}>
-      <svg viewBox="0 0 520 300">
-        <Arrows />
-        <path className="dg-line dg-ash" d="M56 24V270H496" />
-        {CLOUD.map(([x, y], i) => (
-          <rect key={i} className="dg-solid dg-ash" x={x - 2} y={y - 2} width="4" height="4" />
-        ))}
-        <path className="dg-line dg-thick dg-blue" d="M128 249L392 51" markerStart="url(#dg-arrow-blue)" markerEnd="url(#dg-arrow-blue)" />
-        <path className="dg-line dg-thick" d="M284 182L236 118" markerStart="url(#dg-arrow)" markerEnd="url(#dg-arrow)" />
-        <text className="dg-t dg-blue-t" x="404" y="46">PC1</text>
-        <text className="dg-m" x="404" y="64">{t("most spread", "más dispersión")}</text>
-        <text className="dg-t" x="150" y="100">PC2</text>
-        <text className="dg-m" x="96" y="120">{t("what's left", "lo que sobra")}</text>
-        <text className="dg-m" x="276" y="290" textAnchor="middle">{t("height", "estatura")}</text>
-        <text className="dg-m" x="28" y="147" textAnchor="middle" transform="rotate(-90 28 147)">{t("weight", "peso")}</text>
-      </svg>
-    </Figure>
-  );
-}
-
 // ------------------------------------------------------------------ PCA next to ICA
 
 function Compare({ p }: { p: P }) {
@@ -365,81 +299,6 @@ function Compare({ p }: { p: P }) {
       </div>
       {p.caption ? <figcaption>{p.caption}</figcaption> : null}
     </figure>
-  );
-}
-
-// ------------------------------------------------------------------ line and parabola
-
-function Curves({ p }: { p: P }) {
-  const { lang } = useLang();
-  const t = (en: string, es: string) => tr(lang, en, es);
-  return (
-    <Figure p={p} label={t("A straight line has one slope; a parabola's slope changes at every point", "Una recta tiene una sola pendiente; la de una parábola cambia en cada punto")}>
-      <svg viewBox="0 0 520 190">
-        <Arrows />
-        <text className="dg-t" x="130" y="24" textAnchor="middle">{t("Line", "Recta")}</text>
-        <text className="dg-t" x="390" y="24" textAnchor="middle">{t("Parabola", "Parábola")}</text>
-        <path className="dg-line dg-thick" d="M50 150L210 80" markerStart="url(#dg-arrow)" markerEnd="url(#dg-arrow)" />
-        <path className="dg-line dg-thick" d="M316 58Q390 246 464 58" markerStart="url(#dg-arrow)" markerEnd="url(#dg-arrow)" />
-        <text className="dg-m" x="130" y="180" textAnchor="middle">{t("same slope everywhere", "la misma pendiente siempre")}</text>
-        <text className="dg-m" x="390" y="180" textAnchor="middle">{t("the slope keeps changing", "la pendiente va cambiando")}</text>
-      </svg>
-    </Figure>
-  );
-}
-
-// ------------------------------------------------------------------ gradient descent
-
-// the curve on screen: its lowest point is at x = 330 (y grows downward in an SVG)
-const curveY = (x: number) => 206 - 0.002882 * (x - 330) * (x - 330);
-const STEPS = (() => {
-  const xs = [96];
-  while (xs.length < 10) xs.push(xs[xs.length - 1] + 0.26 * (330 - xs[xs.length - 1]));
-  xs.push(330);
-  return xs;
-})();
-
-function Descent({ p }: { p: P }) {
-  const { lang } = useLang();
-  const t = (en: string, es: string) => tr(lang, en, es);
-  const [at, setAt] = useState(STEPS.length - 1);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setAt(0);
-    const id = window.setInterval(() => setAt((n) => (n + 1) % (STEPS.length + 3)), 650);
-    return () => window.clearInterval(id);
-  }, []);
-  const now = Math.min(at, STEPS.length - 1);
-  const curve = Array.from({ length: 81 }, (_, i) => {
-    const x = 84 + i * 5;
-    return `${i ? "L" : "M"}${x} ${curveY(x).toFixed(1)}`;
-  }).join("");
-  return (
-    <Figure p={p} label={t("Gradient descent: starting high on the curve, each step goes downhill and gets smaller, until the minimum", "Descenso de gradiente: empezando arriba en la curva, cada paso baja y se hace más pequeño, hasta el mínimo")}>
-      <svg viewBox="0 0 520 262">
-        <Arrows />
-        <path className="dg-line dg-ash" d="M60 232V26" markerEnd="url(#dg-arrow-ash)" />
-        <path className="dg-line dg-ash" d="M60 232H496" markerEnd="url(#dg-arrow-ash)" />
-        <text className="dg-m" x="54" y="20" textAnchor="middle">{t("cost", "costo")}</text>
-        <text className="dg-m" x="496" y="252" textAnchor="end">{t("weight", "peso")}</text>
-        <path className="dg-line dg-thick" d={curve} />
-        <path className="dg-line dg-dash dg-ash" d={`M${STEPS[0]} ${curveY(STEPS[0])}V232M330 ${curveY(330)}V232`} />
-        {STEPS.map((x, i) => (
-          <rect
-            key={i}
-            className={i === now ? "dg-solid dg-blue" : i < now ? "dg-solid" : "dg-solid dg-faint"}
-            x={x - (i === now ? 5 : 3.5)}
-            y={curveY(x) - (i === now ? 5 : 3.5)}
-            width={i === now ? 10 : 7}
-            height={i === now ? 10 : 7}
-          />
-        ))}
-        <text className="dg-m" x={STEPS[0]} y="252" textAnchor="middle">{t("random start", "inicio al azar")}</text>
-        <text className="dg-m" x="330" y="252" textAnchor="middle">{t("minimum", "mínimo")}</text>
-        <path className="dg-line dg-thin dg-ash" d="M196 96L172 118" />
-        <text className="dg-m" x="200" y="92">{t("one learning step", "un paso de aprendizaje")}</text>
-      </svg>
-    </Figure>
   );
 }
 
@@ -497,13 +356,9 @@ export function LearnFigure({ name, props }: { name: string; props: P }): React.
   if (name === "loop") return <Loop p={props} />;
   if (name === "projects") return <Projects p={props} />;
   if (name === "karaoke") return <Karaoke p={props} />;
-  if (name === "bell") return <Bell p={props} />;
   if (name === "houses") return <Houses p={props} />;
   if (name === "trend") return <Trend p={props} />;
-  if (name === "pca") return <Pca p={props} />;
   if (name === "compare") return <Compare p={props} />;
-  if (name === "curves") return <Curves p={props} />;
-  if (name === "descent") return <Descent p={props} />;
   if (name === "landscape") return <Landscape p={props} />;
   return undefined;
 }

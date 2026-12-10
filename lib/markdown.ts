@@ -9,6 +9,15 @@
 // A line that starts with :: is a live figure instead of text, for example
 //   ::moon date=2026-11-17 relief=0 caption="First quarter, without relief"
 // It becomes { type: "widget", name: "moon", props: { date, relief, caption } }.
+//
+// Sources are footnotes: [^llama] in the text, and anywhere in the file a line
+//   [^llama]: Meta, [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783), table 3.
+// They're numbered in the order they're first cited and listed under "Sources" at the end.
+//
+// A term from Learn ML's glossary is a link to term:<its English name>, for example
+//   the [logits](term:logits)
+// It becomes <span class="term-ref" data-term="logits">, which the note page turns into the
+// term with its definition (components/NotesPage.tsx); elsewhere it stays plain text.
 
 import katex from "katex";
 
@@ -24,6 +33,11 @@ const withBase = (url: string) => (url.startsWith("/") ? (process.env.NEXT_PUBLI
 // "html" is for the site (needs KaTeX's stylesheet); "mathml" is plain markup for feed readers
 export type MathOutput = "html" | "mathml";
 let mathOutput: MathOutput = "html";
+
+// the footnotes of the note being read: its definitions, and the order they're first cited in
+let notes = new Map<string, string>();
+let cited: string[] = [];
+const citedTimes = new Map<string, number>();
 
 function tex(source: string, display: boolean): string {
   try {
@@ -45,10 +59,22 @@ function inline(text: string): string {
   let s = text.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(esc(c)) - 1}\u0000`);
   s = s.replace(/\$([^$\n]+?)\$/g, (_, m) => `\u0001${maths.push(tex(m, false)) - 1}\u0001`);
   s = esc(s);
+  s = s.replace(/\[\^([\w-]+)\]/g, (all, id) => {
+    if (!notes.has(id)) return all;
+    if (!cited.includes(id)) cited.push(id);
+    const times = (citedTimes.get(id) ?? 0) + 1;
+    citedTimes.set(id, times);
+    const n = cited.indexOf(id) + 1;
+    return `<sup class="fn-ref"><a href="#fn-${id}" id="fnref-${id}${times > 1 ? `-${times}` : ""}" aria-label="${n}">${n}</a></sup>`;
+  });
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${withBase(src)}" alt="${alt}" loading="lazy">`);
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
+    if (href.startsWith("term:")) return `<span class="term-ref" data-term="${href.slice(5)}">${label}<!--/term--></span>`;
+    // every link opens in a new tab, so the note stays where the reader left it;
+    // only jumps within the page (#…) stay in place
     const external = /^https?:/.test(href);
-    return `<a href="${withBase(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`;
+    const tab = href.startsWith("#") ? "" : ` target="_blank" rel="${external ? "noopener noreferrer" : "noopener"}"`;
+    return `<a href="${withBase(href)}"${tab}>${label}</a>`;
   });
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, "$1<em>$2</em>");
@@ -71,8 +97,14 @@ function slugify(s: string) {
     .replace(/^-|-$/g, "");
 }
 
-export function parseMarkdown(source: string, opts: { math?: MathOutput } = {}): Parsed {
+const SOURCES = { en: "Sources", es: "Fuentes" };
+const BACK = { en: "Back to the text", es: "Volver al texto" };
+
+export function parseMarkdown(source: string, opts: { math?: MathOutput; lang?: string } = {}): Parsed {
   mathOutput = opts.math ?? "html";
+  notes = new Map();
+  cited = [];
+  citedTimes.clear();
   const meta: Record<string, string> = {};
   let text = source.replace(/\r\n?/g, "\n");
   const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
@@ -84,6 +116,12 @@ export function parseMarkdown(source: string, opts: { math?: MathOutput } = {}):
     text = text.slice(fm[0].length);
   }
 
+  // footnote definitions come out of the text first, wherever they are
+  text = text.replace(/^\[\^([\w-]+)\]:\s*(.+)$/gm, (_, id, body) => {
+    notes.set(id, body.trim());
+    return "";
+  });
+
   const lines = text.split("\n");
   const blocks: Block[] = [];
   let html = "";
@@ -92,6 +130,9 @@ export function parseMarkdown(source: string, opts: { math?: MathOutput } = {}):
     html = "";
   };
 
+  // a table starts on a line opening with "|" when the next line is its |---|---| separator
+  const isTableStart = (at: number) =>
+    (lines[at] ?? "").trim().startsWith("|") && /^\s*\|[\s:|-]+\|\s*$/.test(lines[at + 1] ?? "") && lines[at + 1].includes("-");
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
@@ -150,6 +191,19 @@ export function parseMarkdown(source: string, opts: { math?: MathOutput } = {}):
       continue;
     }
 
+    // table: a header row, a |---|---| row, then body rows. Cells can't hold a "|" of their own.
+    if (isTableStart(i)) {
+      const cells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim()));
+      const head = cells(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(cells(lines[i++]));
+      html +=
+        `<div class="note-table"><table><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead>` +
+        `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      continue;
+    }
+
     // quote
     if (line.startsWith(">")) {
       const body: string[] = [];
@@ -176,12 +230,27 @@ export function parseMarkdown(source: string, opts: { math?: MathOutput } = {}):
 
     // paragraph: runs until a blank line or another kind of block
     const body: string[] = [];
-    while (i < lines.length && lines[i].trim() && !/^(::\w|```|\$\$|#{1,3}\s|>|[-*]\s|\d+\.\s|-{3,}\s*$)/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() && !/^(::\w|```|\$\$|#{1,3}\s|>|[-*]\s|\d+\.\s|-{3,}\s*$)/.test(lines[i]) && !isTableStart(i)) {
       body.push(lines[i++].trim());
     }
     if (!body.length) body.push(lines[i++].trim()); // never stall on a line no rule took
     html += `<p>${inline(body.join(" "))}</p>`;
   }
   flush();
+  if (cited.length) {
+    const title = opts.lang === "es" ? SOURCES.es : SOURCES.en;
+    // read every source before listing, so a footnote that cites another still gets a number
+    const items: (readonly [string, string])[] = [];
+    for (let k = 0; k < cited.length; k++) items.push([cited[k], inline(notes.get(cited[k])!)] as const); // cited can grow as it goes
+    const back = (id: string) =>
+      Array.from({ length: citedTimes.get(id) ?? 1 }, (_, k) => `<a href="#fnref-${id}${k ? `-${k + 1}` : ""}" class="fn-back" aria-label="${opts.lang === "es" ? BACK.es : BACK.en}">↩</a>`).join(" ");
+    blocks.push({
+      type: "html",
+      html:
+        `<section class="note-sources"><h2 id="${slugify(title)}">${title}</h2><ol>` +
+        items.map(([id, body]) => `<li id="fn-${id}">${body} ${back(id)}</li>`).join("") +
+        `</ol></section>`,
+    });
+  }
   return { meta, blocks };
 }

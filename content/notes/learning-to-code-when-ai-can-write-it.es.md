@@ -13,7 +13,7 @@ Esa última parte es la clave. Pídele a una IA algo en un lenguaje que nunca ha
 Cuando sabes programar cambian tres cosas:
 
 - sabes qué pedir, así que la IA de verdad te acelera
-- te das cuenta cuando lo que te dio no tiene sentido
+- te das cuenta cuando lo que te dio no tiene sentido[^trust]
 - no te quedas varado cuando se cae, o cuando se te acaban los créditos
 
 Muchas veces el error es tan pequeño que leer el código tú mismo es más rápido que tres rondas con un chatbot. Creaste dos objetos en el orden equivocado, y lo ves en diez segundos. La IA no, porque está concentrada en la tarea y no sabe todo lo que tú sabes sobre cómo quieres que se haga.
@@ -43,7 +43,7 @@ Y vuelve al paso 1. No hay más secreto.
 
 La sintaxis son las reglas de un lenguaje: cómo se escribe un ciclo, una función, una clase. Cada lenguaje tiene las suyas, así que incluso quien sabe cinco lenguajes tiene que aprender las reglas del sexto. Lo que tiene es velocidad. Si sabes Python, JavaScript te cuesta menos, porque los dos son lenguajes de scripting. Si ya sabes qué es un puntero por C++, los punteros inteligentes de Rust se entienden antes.
 
-Usa un sitio gratuito con ejercicios, como W3Schools o Codecademy, o simplemente juega con el lenguaje en tu editor. Estás listo para seguir cuando puedes declarar funciones, crear objetos, unir cadenas y usar las estructuras de datos básicas sin mirar un tutorial.
+Usa un sitio gratuito con ejercicios, como [W3Schools](https://www.w3schools.com/python/) o [Codecademy](https://www.codecademy.com/), o simplemente juega con el lenguaje en tu editor. Estás listo para seguir cuando puedes declarar funciones, crear objetos, unir cadenas y usar las estructuras de datos básicas sin mirar un tutorial.
 
 Aprender un lenguaje también es aprender:
 
@@ -69,14 +69,14 @@ Te va a dar nueve proyectos, cada uno con sus funciones y lo que enseña. El com
 
 Construye los nueve, de principio a fin.
 
-Y aquí va la regla que importa: **constrúyelos sin ayuda de la IA.** Es cierto que la industria ahora se apoya en la IA para escribir código, y que las empresas quieren más producción que nunca. Justo por eso necesitas primero el hábito de pensar por tu cuenta. Una IA es tan buena como quien la dirige.
+Y aquí va la regla que importa: **constrúyelos sin ayuda de la IA.** Es cierto que la industria ahora se apoya en la IA para escribir código: en la encuesta de Stack Overflow de 2025, el 84 % de los desarrolladores usaba herramientas de IA o pensaba hacerlo.[^so] Justo por eso necesitas primero el hábito de pensar por tu cuenta. Una IA es tan buena como quien la dirige.
 
 Cuando te atasques, estos tienen respuesta para casi todo:
 
-- **W3Schools**: sintaxis con ejercicios
-- **GeeksforGeeks**: una explicación de casi cualquier concepto
-- **Stack Overflow**: alguien ya hizo tu pregunta, y le respondieron sin anestesia
-- **Codecademy**: guiado, paso a paso
+- **[W3Schools](https://www.w3schools.com/)**: sintaxis con ejercicios
+- **[GeeksforGeeks](https://www.geeksforgeeks.org/)**: una explicación de casi cualquier concepto
+- **[Stack Overflow](https://es.stackoverflow.com/)**: alguien ya hizo tu pregunta, y le respondieron sin anestesia
+- **[Codecademy](https://www.codecademy.com/)**: guiado, paso a paso
 
 ## Si usas IA mientras aprendes
 
@@ -86,9 +86,9 @@ Doy clases de programación, y siempre veo lo mismo: un estudiante con una IA ab
 
 **Pide explicaciones, no soluciones.** "¿Por qué este ciclo nunca termina?" enseña. "Escríbeme un ciclo que haga X" no. Prueba decirle: "no me des el código, dame una pista."
 
-**Dale veinte minutos al error.** Lee el mensaje de abajo hacia arriba, imprime los valores, reduce el problema. Casi siempre lo vas a encontrar.
+**Dale veinte minutos al error.** [Lee el mensaje](term:read-the-error) de abajo hacia arriba, [imprime los valores](term:print-everything), [reduce el problema](term:shrink-the-problem). Casi siempre lo vas a encontrar.
 
-**La prueba línea por línea.** Antes de quedarte con cualquier código, explica cada línea en voz alta. Si hay una línea que no puedes explicar, no has terminado.
+**La prueba línea por línea.** Antes de quedarte con cualquier código, [explica cada línea en voz alta](term:rubber-duck). Si hay una línea que no puedes explicar, no has terminado.
 
 ## Para tener presente
 
@@ -101,3 +101,6 @@ Doy clases de programación, y siempre veo lo mismo: un estudiante con una IA ab
 ## La versión corta
 
 Usa la IA como un tutor mientras aprendes, y como un colega cuando ya puedas revisar su trabajo. Nunca como quien te escribe lo que se supone que debes entender.
+
+[^trust]: La mayoría de desarrolladores ya revisa. En la [encuesta de Stack Overflow de 2025](https://survey.stackoverflow.co/2025/ai), eran más los que desconfiaban de la precisión de las herramientas de IA (46 %) que los que confiaban en ella (33 %). En inglés.
+[^so]: Stack Overflow, [2025 Developer Survey: AI](https://survey.stackoverflow.co/2025/ai). En inglés.

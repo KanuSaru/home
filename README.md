@@ -27,7 +27,8 @@ by GitHub Pages. There's no server of its own.
 
 The build runs four steps (`npm run build`):
 
-1. `scripts/feeds.mjs` writes the RSS feeds, with maths as MathML.
+1. `scripts/feeds.mjs` writes the RSS feeds, with maths as MathML. An interactive figure
+   becomes a link to the note with the question it answers.
 2. `scripts/og.mjs` draws the link preview images into `public/og/`: one per page and
    note, plus a square one for Google's result thumbnail. It needs internet for the fonts;
    without it, the site builds anyway, just without them.
@@ -42,6 +43,7 @@ npm run dev      # http://localhost:3000
 npm run build    # the whole site, in out/
 npm run og       # only the link preview images
 npm run feeds    # only the RSS feeds
+npm run check:figures   # every note in a browser: see below
 ```
 
 Node 26, the same version the deploy uses, so if it builds on your computer it builds there.
@@ -95,6 +97,7 @@ date: 2026-11-15
 tags: machine learning, c
 summary: One or two sentences for the list of notes.
 description: Optional, 120 to 155 characters, for search results (default: the summary).
+series: Optional, a series from content/series.ts.
 ---
 ```
 
@@ -104,12 +107,44 @@ in `public/notes/` and write `![what it shows](/notes/picture.png)`).
 
 - **Maths** is LaTeX, typeset by KaTeX at build time: `$x_i$` inside a sentence, `$$ … $$`
   on its own line for a centered formula.
+- **Tables** are GitHub-style: a header row, a `|---|---|` row, then one row per line. A cell
+  can't contain a `|` of its own, so no `$|x|$` inside a table.
 - **Live figures** go on a line starting with `::`. The ones in `components/NoteFigures.tsx`:
   `::moon`, `::moons`, `::ramp` and `::bayer`. The diagrams in `components/LearnFigures.tsx`:
-  `::loop`, `::projects`, `::karaoke`, `::bell`, `::houses`, `::trend`, `::pca`, `::compare`,
-  `::curves`, `::descent` and `::landscape`. Each takes an optional `caption="…"`, and the
-  words inside follow the page's language.
+  `::loop`, `::projects`, `::karaoke`, `::houses`, `::trend`, `::compare` and `::landscape`. The interactive ones, with sliders and buttons, in `components/LlmFigures.tsx`:
+  `::likelihood`, `::outliers`, `::softmax`, `::pipeline`, `::tokens`, `::attention`,
+  `::sampling`, `::generate`, `::phases`, `::kvcache`, `::prefix`, `::quantize` and
+  `::bandwidth`; in `components/MathsFigures.tsx`: `::minkowski`, `::dice`, `::unmix`,
+  `::pcafit`, `::tangent`, `::stepsize` and `::valleys`; and in `components/DitherFigures.tsx`:
+  `::dither` (the top of each file lists their options). Each takes an optional
+  `caption="…"`, and the words inside follow the page's language. The interactive files are
+  loaded only by the notes that use them, so a new interactive figure needs its name in the
+  lists in `NoteFigures.tsx`, and its question and experiments in `content/experiments.ts`.
+- **Sources** are footnotes: `[^llama]` after the claim, and a line
+  `[^llama]: Meta, [The Llama 3 Herd of Models](https://…), table 3.` anywhere in the file.
+  They're numbered in the order they're cited and listed under "Sources" at the end.
+- **Terms** from Learn ML's glossary are links to `term:` plus the term's English name in
+  lower case with dashes: `[caché KV](term:kv-cache)`. The note shows its definition on hover
+  or tap, with a link to its module. A term that isn't in `content/learn.ts` stops the build.
+- **Series**: notes with the same `series:` go in date order. Each shows "Part 2 of 3" under
+  its title and every part at the end; parts not out yet show their date, without a link.
+- **Experiments**: the "Try this" steps in the interactive figures are saved with Learn
+  ML's progress, and Learn ML counts them next to each note. Their ids and slots are in
+  `content/experiments.ts`: add to the end of a list, never reorder it.
+- **Checking the figures**: `npm run check:figures` starts `next dev` on port 3123 (`PORT=…`
+  for another, or `BASE_URL=…` to use a dev server already running) and opens every note, in
+  both languages, at a phone and a desktop width. It needs the dev server because notes
+  dated later only exist there. It fails on a console error, an
+  interactive figure that doesn't show up, an experiment already done on load, or controls
+  that move while you use them. It needs a Chromium: `npx playwright-core install chromium`,
+  or any other given as `CHROME=/path/to/chrome`.
 - Each note gets a reading time and, with three or more sections, a list of them at the top.
+
+The `date` is also when the note goes live. Until that day, builds leave it out everywhere:
+the lists, its page, the sitemap, the feeds and Learn ML. `npm run dev` shows every note, so
+drafts can be read early. The deploy rebuilds every morning (10:00 UTC, 5:00 in
+Barranquilla) to put out the note whose day has come, with no push needed. GitHub pauses
+scheduled workflows after 60 days with no activity in the repo.
 
 ### Learn ML
 
@@ -124,6 +159,9 @@ belongs to its item for good, so items can be reordered freely. A new one takes 
 unused number; when you take one out, add its number to the module's `retired` (or the
 phase's `retiredChecks`) so it's never reused. Never rename a phase or module `id`. The build
 fails if two items share a slot.
+
+A module can list my own notes on its topic: `notes: ["note-address"]`. They show between
+its terms and its resources, once each note's date has come.
 
 ### Journal
 
@@ -189,7 +227,9 @@ reaches the right edge (`components/ScrollRail.tsx`).
 
 Every push to `main` runs `.github/workflows/deploy.yml`: it builds the site, publishes
 `out/` to GitHub Pages, and then tells Bing and the other IndexNow search engines which
-pages exist (`scripts/indexnow.mjs`; the key file in `public/` is public on purpose).
+pages exist (`scripts/indexnow.mjs`; the key file in `public/` is public on purpose). It also
+runs every morning, to put out notes dated that day; those runs only ping IndexNow when a
+note went live.
 
 - **The domain**, erickdonado.com, is registered at Cloudflare and set as the custom domain
   in the repo's Settings › Pages. Its DNS records must stay **DNS only** (grey cloud) so
@@ -226,13 +266,17 @@ again sooner. The journal is kept out of search results with `noindex`.
   `JournalPage.tsx`, `GuestbookPage.tsx`: the pages
 - `components/LilyScene.tsx` (the lily), `MaskField.tsx` (the segmentation mask on Work),
   `TapedPhoto.tsx` (the photo by the wordmark)
-- `components/NoteFigures.tsx`, `LearnFigures.tsx`: the figures notes can use
+- `components/NoteFigures.tsx`, `LearnFigures.tsx`, `LlmFigures.tsx`, `MathsFigures.tsx`,
+  `DitherFigures.tsx`: the figures notes can use, and `FigureKit.tsx`, the frame the interactive ones share
 - `components/Widgets.tsx`, `MusicPlayer.tsx`, `Updates.tsx`: the sidebar
 - `components/SmoothScroll.tsx`, `ScrollRail.tsx`: wheel scrolling and the mouse scrollbar
 - `components/Analytics.tsx`: counts each page change in GoatCounter, not only the first page
 - `components/NotFoundPage.tsx`: the page for addresses that don't exist, in the address's language
 - `lib/i18n.tsx`, `lib/route.tsx`: languages and addresses
-- `lib/markdown.ts`, `lib/notes.ts`: reading the notes
+- `lib/markdown.ts`, `lib/notes.ts`, `lib/glossary.ts`: reading the notes, and the Learn ML terms they use
+- `lib/progress.ts`, `content/experiments.ts`: Learn ML progress, shared with the notes' experiments
+- `scripts/check-figures.mjs`: the browser check behind `npm run check:figures`
+- `content/series.ts`: the series notes can belong to
 - `lib/seal.mjs`, `scripts/journal.mjs`: sealing and opening the journal
 - `lib/seo.tsx`, `lib/og.ts`: metadata and preview images
 - `scripts/`: the build steps, and IndexNow

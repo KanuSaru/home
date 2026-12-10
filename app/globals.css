@@ -1634,6 +1634,27 @@ main {
   font-size: 1.05rem;
 }
 
+/* worked numbers: a small table that scrolls sideways on narrow screens */
+.note-table {
+  overflow-x: auto;
+}
+
+.note-text table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-text th,
+.note-text td {
+  border: 1px solid var(--rule);
+  padding: 0.3rem 0.75rem;
+  text-align: left;
+}
+
+.note-text th {
+  background: var(--panel);
+}
+
 .note-text hr {
   border: 0;
   border-top: 1px dashed var(--rule);
@@ -2279,6 +2300,17 @@ main {
   margin-top: 0.3rem;
 }
 
+/* a module's own notes, between its terms and its resources */
+.module-notes {
+  margin: 0.75rem 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.module-notes .note-list {
+  margin-top: 0.3rem;
+}
+
 .learn-support .credit {
   padding-top: 0.6rem;
   border-top: 1px dashed var(--rule);
@@ -2581,6 +2613,16 @@ main {
   max-width: 44rem;
 }
 
+/* a small canvas blown up with hard pixel edges; width and height are set, so it never shifts */
+.fx-pixels {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 128 / 80;
+  image-rendering: pixelated;
+  color: var(--bone);
+}
+
 .note-diagram svg {
   display: block;
   width: 100%;
@@ -2804,6 +2846,589 @@ main {
 
 .dg-answer-more {
   color: var(--ash);
+}
+
+/* ---------- interactive figures (components/LlmFigures.tsx) ----------
+   The question, the drawing, live numbers, controls, then experiments. Everything above the
+   controls keeps its size while they're used, so nothing moves under the pointer. */
+
+.fx {
+  gap: 0.8rem;
+}
+
+.fx-q {
+  justify-self: stretch;
+  font-weight: 750;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  color: var(--bone);
+  padding-bottom: 0.6rem;
+  border-bottom: 1px dashed var(--rule);
+}
+
+/* live numbers: fixed columns, one line each */
+.fx-stats {
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+
+.fx-stats > div {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  padding: 0.45rem 0.6rem;
+  background: var(--ground);
+  min-width: 0;
+}
+
+.fx-stats dt {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--ash);
+}
+
+.fx-stats dd {
+  margin: 0;
+  font-family: var(--data);
+  font-size: 1.3rem;
+  line-height: 1.1;
+  color: var(--bone);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-stats .is-hi dd {
+  color: var(--blue);
+}
+
+/* a formula with its numbers in: one line, never wraps */
+.fx-formula {
+  justify-self: stretch;
+  font-family: var(--data);
+  font-size: 1.25rem;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+  overflow-x: auto;
+  color: var(--bone);
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  padding: 0.2rem 0.6rem;
+}
+
+.fx-controls {
+  width: 100%;
+  max-width: 34rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.fx.is-wide .fx-controls {
+  max-width: 44rem;
+}
+
+.fx-slider {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--data);
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--ash);
+}
+
+.fx-slider input {
+  width: 100%;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.fx-slider output {
+  color: var(--bone);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-row,
+.fx-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--data);
+  font-size: 1.15rem;
+  color: var(--ash);
+}
+
+.fx-label,
+.fx-count {
+  margin: 0 0.35rem;
+}
+
+.fx-w6 {
+  min-width: 6.5em;
+  text-align: right;
+}
+
+.fx-count {
+  min-width: 3.5em;
+  text-align: center;
+}
+
+.fx-btn,
+.fx-choice button {
+  font-family: var(--data);
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0.35rem 0.7rem;
+  color: var(--bone);
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.fx-btn.is-wide {
+  min-width: 6.5em;
+}
+
+.fx-btn:hover:not(:disabled),
+.fx-choice button:hover {
+  border-color: var(--bone);
+}
+
+.fx-choice button[aria-pressed="true"],
+.fx-btn[aria-pressed="true"] {
+  color: var(--ground);
+  background: var(--bone);
+  border-color: var(--bone);
+}
+
+.fx-btn:disabled {
+  color: var(--ash);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.fx-choice .fx-coin {
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+}
+
+.fx-choice .fx-coin[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+/* experiments: a numbered list; a done one gets a check and what it showed */
+.fx-tasks {
+  justify-self: stretch;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.fx-tasks-title {
+  font-family: var(--data);
+  font-size: 1.15rem;
+  color: var(--blue);
+  margin-bottom: 0.4rem;
+}
+
+.fx-tasks ol {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.fx-tasks li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.fx-mark {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-family: var(--data);
+  font-size: 1.05rem;
+  color: var(--ash);
+  border: 1px solid var(--rule);
+}
+
+.fx-tasks li.is-done .fx-mark {
+  color: var(--ground);
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.fx-ask {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--bone);
+  padding-top: 0.1rem;
+}
+
+.fx-peek {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0;
+  color: var(--ash);
+  background: none;
+  border: none;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.fx-peek:hover {
+  color: var(--blue);
+}
+
+.fx-found {
+  margin-top: 0.35rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--blue);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--bone);
+}
+
+/* drawing details */
+.fx-handle {
+  fill: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.fx-ghost {
+  fill: none;
+  stroke: var(--ash);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.fx-sq {
+  fill: var(--blue);
+  fill-opacity: 0.12;
+  stroke: var(--blue);
+  stroke-width: 1;
+}
+
+.fx-sq.is-big {
+  fill-opacity: 0.25;
+}
+
+.dg-box.fx-box-on {
+  stroke: var(--blue);
+  stroke-width: 2.5;
+}
+
+.dg-m.fx-blue-m {
+  fill: var(--blue);
+}
+
+.dg-t.fx-cut {
+  fill: var(--ash);
+  opacity: 0.6;
+}
+
+.fx-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.fx-hit:hover .dg-box,
+.fx-hit:focus-visible .dg-box {
+  stroke: var(--blue);
+}
+
+.fx-hit-area {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+}
+
+/* text that changes from step to step: all of it in one cell, only one visible,
+   so the box is always as tall as the longest */
+.fx-stack {
+  justify-self: stretch;
+  display: grid;
+}
+
+.fx-step {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.6rem 0.8rem;
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.fx-step.is-on {
+  visibility: visible;
+}
+
+.fx-step-title {
+  font-family: var(--data);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: var(--blue);
+}
+
+.fx-step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  color: var(--ash);
+  font-size: 0.875rem;
+}
+
+.fx-step-meta code {
+  color: var(--bone);
+}
+
+.fx-step-meta a {
+  margin-left: auto;
+}
+
+/* tokens: chips in a row, the space before a word shown as a dot */
+.fx-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 3px;
+  width: 100%;
+  min-height: 3.4rem;
+  padding: 0.7rem;
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  font-family: var(--data);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.fx-tokens.is-tall {
+  min-height: 8.5rem;
+}
+
+.fx-tok {
+  position: relative;
+  display: inline-grid;
+  gap: 0.2rem;
+  padding: 0.25rem 0.35rem;
+  background: var(--raise);
+  border: 1px solid var(--rule);
+  white-space: pre;
+}
+
+.fx-tok.is-alt {
+  background: var(--panel);
+}
+
+.fx-tok small {
+  font-size: 0.85rem;
+  color: var(--ash);
+}
+
+.fx-sp {
+  color: var(--ash);
+}
+
+.fx-tok.is-new {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+
+.fx-tok.is-ghost {
+  visibility: hidden;
+}
+
+.fx-tok.is-cutafter::after {
+  content: "✂";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translate(0.2rem, -50%);
+  color: var(--blue);
+}
+
+.fx-tok.is-prompt {
+  color: var(--ash);
+  background: none;
+  border-style: dashed;
+  white-space: normal;
+}
+
+.fx-input {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  font-family: var(--data);
+  font-size: 1.25rem;
+  color: var(--bone);
+  background: var(--ground);
+  border: 1px solid var(--rule);
+}
+
+.fx-input:focus-visible {
+  outline: 1px solid var(--blue);
+  outline-offset: 0;
+}
+
+/* attention: each earlier word tinted by how much the chosen one looks at it */
+.fx-att {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.fx-att button {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 4.6rem;
+  padding: 0.4rem 0.5rem;
+  font-family: var(--data);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--bone);
+  background: color-mix(in srgb, var(--blue) calc(var(--w, 0) * 140%), var(--ground));
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.fx-att button small {
+  font-size: 0.95rem;
+  color: var(--bone);
+  opacity: 0.75;
+}
+
+.fx-att button[aria-pressed="true"] {
+  outline: 2px solid var(--bone);
+  outline-offset: 1px;
+}
+
+.fx-att button.is-future {
+  color: var(--ash);
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+/* prompt caching: the prompt as a row of parts, cached ones in blue */
+.fx-segs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  width: 100%;
+}
+
+.fx-seg {
+  flex: var(--n) 1 0;
+  min-width: 6.5rem;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.55rem 0.5rem;
+  text-align: left;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  cursor: pointer;
+  border: 1px solid var(--rule);
+}
+
+.fx-seg small {
+  font-family: var(--data);
+  font-size: 1.05rem;
+}
+
+.fx-seg.is-hit {
+  color: var(--ground);
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.fx-seg.is-miss {
+  color: var(--bone);
+  background: var(--ground);
+  border-style: dashed;
+  border-color: var(--ash);
+}
+
+.fx-seg[aria-pressed="true"] {
+  outline: 2px solid var(--bone);
+  outline-offset: -2px;
+}
+
+.fx-seg-time.is-off {
+  visibility: hidden;
+}
+
+.fx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 1.1rem;
+  margin-top: 0.5rem;
+  font-family: var(--data);
+  font-size: 1.05rem;
+  color: var(--ash);
+}
+
+.fx-legend .is-hit {
+  color: var(--blue);
+}
+
+@media (max-width: 34rem) {
+  .fx-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fx-slider {
+    grid-template-columns: minmax(0, 1fr) 4rem;
+    gap: 0.3rem 0.6rem;
+  }
+
+  .fx-slider > span {
+    grid-column: 1 / -1;
+  }
+
+  .fx-slider input {
+    grid-column: 1;
+  }
+
+  .fx-tokens.is-tall {
+    min-height: 12rem;
+  }
+
+  /* a long formula may take two lines on a phone; it always gets room for two */
+  .fx-formula {
+    white-space: normal;
+    font-size: 1.1rem;
+    line-height: 1.35;
+    min-height: calc(2 * 1.35em + 0.4rem + 2px);
+    display: grid;
+    align-items: center;
+  }
 }
 
 /* the autodidact panel on Learn ML: a comfortable line length for two paragraphs */
@@ -3088,6 +3713,219 @@ mark.hl {
 
 .note-text h2 {
   scroll-margin-top: 1rem;
+}
+
+/* ---------- a note's sources, series and glossary terms ---------- */
+
+/* footnote marks: a small number after the claim, and the list at the end */
+.fn-ref {
+  font-family: var(--data);
+  font-size: 0.85em;
+  line-height: 0;
+  margin-left: 0.1em;
+}
+
+.fn-ref a {
+  padding: 0 0.15em;
+  text-decoration: none;
+  color: var(--blue);
+}
+
+.fn-ref a:target,
+.note-sources li:target {
+  outline: 1px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.note-sources {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.note-sources ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.6rem;
+  color: var(--ash);
+  font-size: 0.9375rem;
+}
+
+.note-sources li {
+  scroll-margin-top: 1rem;
+}
+
+.note-sources li::marker {
+  font-family: var(--data);
+  color: var(--blue);
+}
+
+.fn-back {
+  text-decoration: none;
+  font-family: var(--data);
+}
+
+[id^="fnref-"] {
+  scroll-margin-top: 30vh;
+}
+
+/* "Part 2 of 3 of the series …" under the title, and the whole series at the end */
+.note-series {
+  font-family: var(--data);
+  font-size: 1.1rem;
+  color: var(--ash);
+}
+
+.note-series-nav {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  scroll-margin-top: 1rem;
+}
+
+.note-series-nav ol {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-left: 1.6rem;
+}
+
+.note-series-nav li::marker {
+  font-family: var(--data);
+  color: var(--ash);
+}
+
+.note-series-nav li.is-here {
+  font-weight: 700;
+}
+
+.note-series-nav li.is-here::marker {
+  color: var(--blue);
+}
+
+.note-series-nav li.is-soon {
+  color: var(--ash);
+}
+
+.note-series-nav a {
+  font-weight: 600;
+}
+
+.note-series-step {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.note-series-step p {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.note-series-step .is-next {
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .note-series-step {
+    grid-template-columns: 1fr;
+  }
+
+  .note-series-step .is-next {
+    text-align: left;
+  }
+}
+
+/* a term from Learn ML's glossary: dotted underline, its definition on hover, focus or tap */
+.term {
+  position: relative;
+  text-decoration: underline dotted var(--ash);
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.term:focus-visible {
+  outline: 1px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.term-pop {
+  --shift: 0px;
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 50%;
+  width: min(20rem, calc(100vw - 2rem));
+  transform: translateX(calc(-50% + var(--shift)));
+  /* the gap above is padding, so the pointer can cross it without the card closing */
+  padding-top: 0.4rem;
+  display: none;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.45;
+  text-align: left;
+  cursor: auto;
+  color: var(--bone);
+}
+
+.term-pop::before {
+  content: "";
+  position: absolute;
+  inset: 0.4rem 0 0;
+  z-index: -1;
+  border: 1px solid var(--bone);
+  background: var(--raise);
+}
+
+.term-pop {
+  /* the card's own padding sits inside the border drawn by ::before */
+  padding-inline: 0.8rem;
+  padding-bottom: 0.65rem;
+}
+
+.term-pop > strong {
+  display: block;
+  margin-top: 0.55rem;
+  font-family: var(--data);
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--blue);
+}
+
+.term-pop > a {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--data);
+  font-size: 1.05rem;
+}
+
+.term:hover > .term-pop,
+.term:focus-within > .term-pop {
+  display: block;
+}
+
+/* experiments done, in a figure's "Try this" and next to a note on Learn ML */
+.fx-tasks-count {
+  margin-left: 0.6rem;
+  color: var(--ash);
+}
+
+/* text that keeps its place in a drawing while it isn't needed */
+.fx-hidden {
+  visibility: hidden;
+}
+
+.tag.note-exp.is-done {
+  color: var(--blue);
+  border-color: var(--blue);
 }
 
 /* ---------- 404 ---------- */

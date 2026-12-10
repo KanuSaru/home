@@ -19,6 +19,7 @@ export type Module = {
   body?: L;
   terms?: Term[];
   res: Resource[];
+  notes?: string[]; // my notes on this module (content/notes/, by address); each shows once its date has come
   retired?: number[]; // slots of resources taken out, never to be given again
 };
 export type Phase = {
@@ -93,7 +94,8 @@ export const learn = {
     search: { en: "Search topics, terms, resources", es: "Buscar temas, términos, recursos" },
     hide: { en: "Hide finished", es: "Ocultar lo terminado" },
     reset: { en: "Reset progress", es: "Borrar progreso" },
-    confirm: { en: "Click again to erase", es: "Clic otra vez para borrar" },
+    // the notes' experiments live in the same progress, so they go too
+    confirm: { en: "Click again to erase, experiments in the notes included", es: "Clic otra vez para borrar, también los experimentos de las notas" },
     none: { en: "Nothing matches that search.", es: "Nada coincide con esa búsqueda." },
     found: { en: "{n} modules match", es: "{n} módulos coinciden" },
     found1: { en: "1 module matches", es: "1 módulo coincide" },
@@ -197,6 +199,7 @@ export const learn = {
     start: { en: "start here", es: "empieza aquí" },
     build: { en: "Build this", es: "Construye esto" },
     project: { en: "Project", es: "Proyecto" },
+    notes: { en: "My notes on this", es: "Mis notas sobre esto" },
     buildNote: {
       en: "It counts toward your progress. Tick it when it works, not when it's perfect.",
       es: "Cuenta para tu progreso. Márcalo cuando funcione, no cuando esté perfecto.",
@@ -311,6 +314,10 @@ export const phases: Phase[] = [
           en: "The most-used maths in ML and the one beginners tend to skip: describing data, putting a number on uncertainty, and telling a real pattern from noise. Begin it alongside Algebra 2.",
           es: "Las mates más usadas en ML y las que más se saltan los principiantes: describir datos, ponerle número a la incertidumbre y distinguir un patrón real del ruido. Empiézala junto con Álgebra 2.",
         },
+        terms: [
+          t("Likelihood", "How probable the data you saw is under one setting of the model. Training picks the setting that makes it highest.", "Verosimilitud", "Qué tan probables son los datos que viste con un ajuste del modelo. Entrenar escoge el ajuste que la hace más alta."),
+        ],
+        notes: ["where-loss-functions-come-from"],
         res: [
           r(0, "Khan Academy: Statistics & Probability", KA + "statistics-probability", "course", "Bottom-up, the natural place to begin.", "Desde cero, el lugar natural para empezar.", true),
           r(1, "StatQuest with Josh Starmer", "https://www.youtube.com/c/joshstarmer", "video", "Stats and ML with clear visuals and humour. Good entry point if equations put you off.", "Estadística y ML con visuales claros y humor. Buena entrada si las ecuaciones te espantan.", false, 2),
@@ -328,6 +335,11 @@ export const phases: Phase[] = [
           en: "Data is stored as grids of numbers, so this is the language every model uses to move data around. Bring it in next to Calculus 1.",
           es: "Los datos se guardan como cuadrículas de números, así que este es el idioma con el que todo modelo mueve datos. Métela junto a Cálculo 1.",
         },
+        terms: [
+          t("Eigenvectors", "The directions a matrix only stretches, never turns. Its eigenvalues say by how much.", "Vectores propios", "Las direcciones que una matriz solo estira, sin girarlas. Sus valores propios dicen cuánto."),
+          t("PCA", "Finds the directions the data spreads along most, so a few numbers can stand in for many columns.", "PCA", "Encuentra las direcciones en que más se dispersan los datos, para que unos pocos números reemplacen muchas columnas."),
+        ],
+        notes: ["why-machine-learning-needs-maths"],
         res: [
           r(0, "Khan Academy: Linear Algebra", KA + "linear-algebra", "course", "The full grounding, slow and with exercises.", "La base completa, despacio y con ejercicios."),
           r(1, "3Blue1Brown: Essence of Linear Algebra", "https://www.3blue1brown.com/topics/linear-algebra", "video", "Watch for the intuition; practise the mechanics on Khan.", "Míralo por la intuición; practica la mecánica en Khan.", false, 2),
@@ -345,6 +357,7 @@ export const phases: Phase[] = [
           en: "Keep it from eating your schedule. You need the core idea of derivatives and gradients, not every integration technique. Climb pre-calculus, then Calculus 1, then Calculus 2.",
           es: "No dejes que se coma tu horario. Necesitas la idea central de derivadas y gradientes, no todas las técnicas de integración. Sube precálculo, luego Cálculo 1, luego Cálculo 2.",
         },
+        notes: ["why-machine-learning-needs-maths"],
         res: [
           r(0, "Khan Academy: Pre-calculus", KA + "precalculus", "course", "The bridge step. Do it before Calculus 1.", "El paso puente. Hazlo antes de Cálculo 1."),
           r(1, "Khan Academy: Calculus 1", KA + "calculus-1", "course", "Derivatives and rates of change, the part that matters most.", "Derivadas y razones de cambio, la parte que más importa."),
@@ -424,6 +437,7 @@ export const phases: Phase[] = [
           t("Shrink the problem", "A ten-line failing example is easy to fix; a 300-line one isn't.", "Achica el problema", "Un ejemplo de diez líneas que falla es fácil de arreglar; uno de 300, no."),
           t("Rubber duck", "Explain the code line by line out loud. You'll often catch the bug mid-sentence.", "El patito de goma", "Explica el código línea por línea en voz alta. Muchas veces encuentras el error a mitad de frase."),
         ],
+        notes: ["learning-to-code-when-ai-can-write-it"],
         res: [
           r(0, "Python Tutor", "https://pythontutor.com/", "tool", "Watch your code run line by line with memory drawn out.", "Mira tu código correr línea por línea, con la memoria dibujada."),
           r(1, "Exercism: Python track", "https://exercism.org/tracks/python", "practice", "Hundreds of small exercises with mentor feedback.", "Cientos de ejercicios cortos con retroalimentación de mentores."),
@@ -757,7 +771,11 @@ export const phases: Phase[] = [
           t("Loss", "One number for how wrong the network is. Training is pushing it down.", "Pérdida", "Un número que dice qué tan equivocada está la red. Entrenar es bajarlo."),
           t("Gradient descent", "Move every weight a small step in the direction that lowers the loss, then repeat.", "Descenso de gradiente", "Mover cada peso un pasito en la dirección que baja la pérdida, y repetir."),
           t("Backpropagation", "Traces the error backwards and adjusts each weight a little, millions of times.", "Retropropagación", "Recorre el error hacia atrás y ajusta cada peso un poco, millones de veces."),
+          t("Logits", "The raw scores a model gives each class before softmax: any number, positive or negative.", "Logits", "Los puntajes crudos que el modelo le da a cada clase antes del softmax: cualquier número, positivo o negativo."),
+          t("Softmax", "Turns a list of scores into probabilities that add up to 1, keeping their order.", "Softmax", "Convierte una lista de puntajes en probabilidades que suman 1, sin cambiar su orden."),
+          t("Cross-entropy", "The loss for classes: minus the log of the probability given to the right one.", "Entropía cruzada", "La pérdida para clases: menos el logaritmo de la probabilidad que recibió la correcta."),
         ],
+        notes: ["where-loss-functions-come-from"],
         res: [
           r(0, "3Blue1Brown: Neural Networks", "https://www.3blue1brown.com/topics/neural-networks", "video", "The best visual explanation of neurons and backprop.", "La mejor explicación visual de neuronas y retropropagación.", true),
           r(1, "Andrej Karpathy: Zero to Hero", "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ", "video", "Build a network from scratch. Code along, don't just watch.", "Construye una red desde cero. Programa a la par, no solo mires.", false, 2),
@@ -805,6 +823,11 @@ export const phases: Phase[] = [
           en: "The architecture behind modern language models and most of today's AI. Still stacked functions underneath.",
           es: "La arquitectura detrás de los modelos de lenguaje modernos y de casi toda la IA de hoy. Por debajo siguen siendo funciones apiladas.",
         },
+        terms: [
+          t("Embedding", "A token's learned vector: a list of numbers where tokens used alike end up close together.", "Embedding", "El vector aprendido de un token: una lista de números donde los tokens que se usan parecido quedan cerca."),
+          t("Attention", "Each position pulls in information from the earlier ones, weighted by how much each matters to it.", "Atención", "Cada posición trae información de las anteriores, pesada según cuánto le importa cada una."),
+        ],
+        notes: ["what-happens-in-one-call-to-an-llm"],
         res: [
           r(0, "3Blue1Brown: But what is a GPT?", "https://www.youtube.com/watch?v=wjZofJX0v4M", "video", "Visual intro to transformers and attention.", "Introducción visual a los transformers y la atención.", true),
           r(1, "The Illustrated Transformer", "https://jalammar.github.io/illustrated-transformer/", "read", "Picture-by-picture walkthrough of the architecture.", "Recorrido imagen por imagen de la arquitectura.", false, 2),
@@ -912,10 +935,12 @@ export const phases: Phase[] = [
           t("Messages & roles", "A system instruction, then alternating user and assistant turns.", "Mensajes y roles", "Una instrucción de sistema y luego turnos alternos de usuario y asistente."),
           t("Tokens", "Roughly three-quarters of a word. You pay per token in and out.", "Tokens", "Más o menos tres cuartos de palabra. Pagas por token de entrada y de salida."),
           t("Temperature", "Randomness in wording, not intelligence.", "Temperatura", "Aleatoriedad en la redacción, no inteligencia."),
+          t("Top-p", "Keeps only the likeliest tokens until their chances add up to p, then picks among them.", "Top-p", "Deja solo los tokens más probables hasta que sus probabilidades sumen p, y escoge entre ellos."),
           t("Streaming", "Get the reply piece by piece.", "Streaming", "Recibir la respuesta pedazo a pedazo."),
           t("Structured output", "Ask for JSON when your code needs to use the answer.", "Salida estructurada", "Pide JSON cuando tu código tenga que usar la respuesta."),
           t("API keys", "Keep them in environment variables, never in the file.", "Llaves de API", "Guárdalas en variables de entorno, nunca en el archivo."),
         ],
+        notes: ["what-happens-in-one-call-to-an-llm"],
         res: [
           r(0, "Anthropic: Get Started", "https://docs.claude.com/en/docs/get-started", "docs", "Your first API call in Python.", "Tu primera llamada a la API en Python.", true),
           r(1, "Anthropic: Messages API reference", "https://platform.claude.com/docs/en/api/messages", "docs", "Every parameter. Keep it open while you build.", "Todos los parámetros. Tenla abierta mientras construyes.", false, 3),
@@ -938,9 +963,12 @@ export const phases: Phase[] = [
         terms: [
           t("Context engineering", "Curate what the model sees instead of stuffing everything in.", "Ingeniería de contexto", "Escoger lo que ve el modelo en vez de meterle todo."),
           t("Prompt caching", "Reuse a processed, unchanged prefix cheaply. One edit near the top breaks it.", "Caché de prompts", "Reusar barato un prefijo ya procesado que no cambió. Un cambio cerca del inicio lo rompe."),
+          t("Prefill & decode", "Reading the whole prompt at once, then writing the reply one token at a time. The second is the slow part.", "Prefill y decode", "Leer todo el prompt de una vez y luego escribir la respuesta token por token. Lo segundo es lo lento."),
+          t("KV cache", "What attention keeps from every earlier token, so none is computed twice. It grows with the context.", "Caché KV", "Lo que la atención guarda de cada token anterior para no calcular ninguno dos veces. Crece con el contexto."),
           t("Batching", "Async jobs at a discount when speed doesn't matter.", "Lotes", "Trabajos asíncronos con descuento cuando la velocidad no importa."),
           t("Routing", "A cheap model for easy steps, the expensive one only where it earns it.", "Enrutamiento", "Un modelo barato para los pasos fáciles y el caro solo donde vale la pena."),
         ],
+        notes: ["why-running-a-model-costs-what-it-does"],
         res: [
           r(0, "Anthropic: Context windows", "https://platform.claude.com/docs/en/build-with-claude/context-windows", "docs", "What counts toward the window.", "Qué cuenta dentro de la ventana.", true),
           r(1, "Anthropic: Prompt caching", "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "docs", "How prefix caching works and what invalidates it.", "Cómo funciona la caché de prefijos y qué la invalida.", false, 3),
@@ -989,8 +1017,10 @@ export const phases: Phase[] = [
           t("Open weights", "Models you can download and run yourself, with Ollama or Hugging Face.", "Pesos abiertos", "Modelos que puedes descargar y correr tú mismo, con Ollama o Hugging Face."),
           t("Fine-tuning", "More training on a few hundred to a few thousand examples of the behaviour you want.", "Fine-tuning", "Más entrenamiento con unos cientos o unos miles de ejemplos del comportamiento que quieres."),
           t("LoRA", "Trains a small add-on instead of the whole model, so the job fits on one GPU.", "LoRA", "Entrena un complemento pequeño en vez del modelo entero, así que el trabajo cabe en una sola GPU."),
+          t("Quantization", "Storing each weight in fewer bits. At 4 bits a model is about a third of its 16-bit size and loses little.", "Cuantización", "Guardar cada peso en menos bits. A 4 bits un modelo pesa más o menos un tercio de lo que pesa a 16 y pierde poco."),
           t("Cheap fixes first", "Prompt, then your documents, then tuning. Tune only once you can show the first two fall short.", "Primero lo barato", "Prompt, luego tus documentos, luego ajuste. Ajusta solo cuando puedas mostrar que lo primero no alcanza."),
         ],
+        notes: ["why-running-a-model-costs-what-it-does"],
         res: [
           r(0, "Hugging Face: LLM Course, fine-tuning", "https://huggingface.co/learn/llm-course/chapter11/1", "course", "Supervised fine-tuning and LoRA, hands-on.", "Fine-tuning supervisado y LoRA, con práctica.", false, 3),
           r(1, "Hugging Face: Models", "https://huggingface.co/models", "tool", "Browse open models by task, size and licence.", "Explora modelos abiertos por tarea, tamaño y licencia.", false, 3),

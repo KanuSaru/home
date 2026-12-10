@@ -29,7 +29,8 @@ con GitHub Pages. No tiene servidor propio.
 
 La compilación tiene cuatro pasos (`npm run build`):
 
-1. `scripts/feeds.mjs` escribe los feeds RSS, con las fórmulas en MathML.
+1. `scripts/feeds.mjs` escribe los feeds RSS, con las fórmulas en MathML. Una figura
+   interactiva se vuelve un enlace a la nota con la pregunta que responde.
 2. `scripts/og.mjs` dibuja las imágenes de vista previa de los enlaces en `public/og/`: una
    por página y por nota, y una cuadrada para la miniatura en los resultados de Google.
    Necesita internet para las fuentes; sin internet el sitio compila igual, solo que sin
@@ -45,6 +46,7 @@ npm run dev      # http://localhost:3000
 npm run build    # el sitio completo, en out/
 npm run og       # solo las imágenes de vista previa
 npm run feeds    # solo los feeds RSS
+npm run check:figures   # cada nota en un navegador: ver abajo
 ```
 
 Node 26, la misma versión que usa el despliegue: si compila en tu computador, compila allá.
@@ -100,6 +102,7 @@ date: 2026-11-15
 tags: machine learning, c
 summary: Una o dos frases para la lista de notas.
 description: Opcional, de 120 a 155 caracteres, para los resultados de búsqueda (por defecto, el summary).
+series: Opcional, una serie de content/series.ts.
 ---
 ```
 
@@ -110,13 +113,50 @@ Después escribe normal: títulos con `##`, párrafos, listas con `-`, `**negrit
 
 - **Las fórmulas** van en LaTeX, y KaTeX las compone al compilar: `$x_i$` dentro de una
   frase, `$$ … $$` en su propia línea para una fórmula centrada.
+- **Las tablas** son como en GitHub: una fila de encabezado, una fila `|---|---|` y luego una
+  fila por línea. Una celda no puede tener un `|` propio, así que nada de `$|x|$` en una tabla.
 - **Las figuras en vivo** van en una línea que empieza con `::`. Las de
   `components/NoteFigures.tsx`: `::moon`, `::moons`, `::ramp` y `::bayer`. Los diagramas de
-  `components/LearnFigures.tsx`: `::loop`, `::projects`, `::karaoke`, `::bell`, `::houses`,
-  `::trend`, `::pca`, `::compare`, `::curves`, `::descent` y `::landscape`. Cada una acepta
-  un `caption="…"` opcional, y sus textos siguen el idioma de la página.
+  `components/LearnFigures.tsx`: `::loop`, `::projects`, `::karaoke`, `::houses`, `::trend`,
+  `::compare` y `::landscape`. Las interactivas, con controles y botones, en
+  `components/LlmFigures.tsx`: `::likelihood`, `::outliers`, `::softmax`, `::pipeline`,
+  `::tokens`, `::attention`, `::sampling`, `::generate`, `::phases`, `::kvcache`, `::prefix`,
+  `::quantize` y `::bandwidth`; en `components/MathsFigures.tsx`: `::minkowski`, `::dice`,
+  `::unmix`, `::pcafit`, `::tangent`, `::stepsize` y `::valleys`; y en
+  `components/DitherFigures.tsx`: `::dither` (al principio de cada archivo están sus opciones).
+  Cada una acepta un `caption="…"` opcional, y sus textos siguen el idioma de la página. Los
+  archivos interactivos solo los cargan las notas que los usan, así que una figura interactiva
+  nueva necesita su nombre en las listas de `NoteFigures.tsx`, y su pregunta y sus experimentos
+  en `content/experiments.ts`.
+- **Las fuentes** son notas al pie: `[^llama]` después de la afirmación, y una línea
+  `[^llama]: Meta, [The Llama 3 Herd of Models](https://…), tabla 3.` en cualquier parte del
+  archivo. Se numeran en el orden en que se citan y salen bajo "Fuentes" al final.
+- **Los términos** del glosario de Aprende ML son enlaces a `term:` más el nombre del término
+  en inglés, en minúsculas y con guiones: `[caché KV](term:kv-cache)`. La nota muestra su
+  definición al pasar el cursor o tocarlo, con un enlace a su módulo. Un término que no esté en
+  `content/learn.ts` detiene el build.
+- **Series**: las notas con el mismo `series:` van en orden de fecha. Cada una muestra "Parte 2
+  de 3" bajo su título y todas las partes al final; las que aún no salen muestran su fecha, sin
+  enlace.
+- **Experimentos**: los pasos de "Prueba esto" de las figuras interactivas se guardan
+  con el progreso de Aprende ML, que los cuenta junto a cada nota. Sus ids y casillas están en
+  `content/experiments.ts`: agrega al final de una lista, nunca la reordenes.
+- **Revisar las figuras**: `npm run check:figures` arranca `next dev` en el puerto 3123
+  (`PORT=…` para otro, o `BASE_URL=…` para usar un servidor de desarrollo ya abierto) y abre
+  cada nota, en los dos idiomas, con ancho de teléfono y de escritorio. Necesita el servidor de
+  desarrollo porque las notas con fecha futura solo existen ahí. Falla si hay un error en la consola,
+  una figura interactiva que no aparece, un experimento hecho al cargar o controles que se
+  mueven mientras los usas. Necesita un Chromium: `npx playwright-core install chromium`, o
+  cualquier otro indicado con `CHROME=/ruta/a/chrome`.
 - Cada nota tiene un tiempo de lectura y, si tiene tres secciones o más, una lista de ellas
   al principio.
+
+La `date` es también cuándo sale la nota. Hasta ese día, los builds la dejan por fuera en
+todas partes: las listas, su página, el sitemap, los feeds y Aprende ML. `npm run dev` muestra
+todas las notas, así que los borradores se pueden leer antes. El despliegue recompila cada
+mañana (10:00 UTC, 5:00 en Barranquilla) para sacar la nota a la que le llegó su día, sin
+necesidad de un push. GitHub pausa los workflows programados tras 60 días sin actividad en
+el repo.
 
 ### Aprende ML
 
@@ -132,6 +172,9 @@ reordenar sin problema. Uno nuevo toma el siguiente número sin usar; cuando qui
 agrega su número al `retired` del módulo (o al `retiredChecks` de la fase) para que nunca
 se reutilice. Nunca cambies el `id` de una fase o un módulo. El build falla si dos elementos
 comparten casilla.
+
+Un módulo puede listar mis propias notas sobre su tema: `notes: ["direccion-de-la-nota"]`.
+Aparecen entre sus términos y sus recursos, cuando llega la fecha de cada nota.
 
 ### Diario
 
@@ -203,7 +246,8 @@ mouse llega al borde derecho (`components/ScrollRail.tsx`).
 Cada push a `main` corre `.github/workflows/deploy.yml`: compila el sitio, publica `out/` en
 GitHub Pages y luego les avisa a Bing y a los demás buscadores de IndexNow qué páginas
 existen (`scripts/indexnow.mjs`; el archivo de la clave en `public/` es público a
-propósito).
+propósito). También corre cada mañana, para sacar las notas con fecha de ese día; esas
+corridas solo le avisan a IndexNow cuando salió una nota.
 
 - **El dominio**, erickdonado.com, está registrado en Cloudflare y configurado como dominio
   propio en Settings › Pages del repo. Sus registros DNS deben quedar en **DNS only** (nube
@@ -245,7 +289,8 @@ que la vuelvan a leer antes. El diario queda fuera de los resultados de búsqued
   `JournalPage.tsx`, `GuestbookPage.tsx`: las páginas
 - `components/LilyScene.tsx` (el lirio), `MaskField.tsx` (la máscara de segmentación en
   Trabajo), `TapedPhoto.tsx` (la foto junto al nombre)
-- `components/NoteFigures.tsx`, `LearnFigures.tsx`: las figuras que pueden usar las notas
+- `components/NoteFigures.tsx`, `LearnFigures.tsx`, `LlmFigures.tsx`, `MathsFigures.tsx`,
+  `DitherFigures.tsx`: las figuras que pueden usar las notas, y `FigureKit.tsx`, el marco que comparten las interactivas
 - `components/Widgets.tsx`, `MusicPlayer.tsx`, `Updates.tsx`: la barra lateral
 - `components/SmoothScroll.tsx`, `ScrollRail.tsx`: el desplazamiento con la rueda y la
   barra de desplazamiento para el mouse
@@ -254,7 +299,10 @@ que la vuelvan a leer antes. El diario queda fuera de los resultados de búsqued
 - `components/NotFoundPage.tsx`: la página para direcciones que no existen, en el idioma de
   la dirección
 - `lib/i18n.tsx`, `lib/route.tsx`: idiomas y direcciones
-- `lib/markdown.ts`, `lib/notes.ts`: la lectura de las notas
+- `lib/markdown.ts`, `lib/notes.ts`, `lib/glossary.ts`: la lectura de las notas, y los términos de Aprende ML que usan
+- `lib/progress.ts`, `content/experiments.ts`: el progreso de Aprende ML, compartido con los experimentos de las notas
+- `scripts/check-figures.mjs`: la revisión en navegador detrás de `npm run check:figures`
+- `content/series.ts`: las series a las que pueden pertenecer las notas
 - `lib/seal.mjs`, `scripts/journal.mjs`: sellar y abrir el diario
 - `lib/seo.tsx`, `lib/og.ts`: metadatos e imágenes de vista previa
 - `scripts/`: los pasos de la compilación, e IndexNow

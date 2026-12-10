@@ -2,7 +2,8 @@
 //   public/feed.xml     English (notes only in Spanish appear too, in Spanish)
 //   public/feed.es.xml  Spanish (notes only in English appear too, in English)
 // Feed readers (Feedly, NetNewsWire, Inoreader…) check them and show new notes.
-// Each item carries the whole note; live figures become a line that links to the page.
+// Each item carries the whole note; live figures become a line that links to the page, with the
+// question an interactive figure answers (or else its caption).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -15,6 +16,7 @@ const ORIGIN = new URL(SITE).origin;
 // the note reader uses this to put the base path on links like /notes/picture.png
 process.env.NEXT_PUBLIC_BASE_PATH ??= new URL(SITE).pathname.replace(/\/$/, "");
 const { parseMarkdown } = await import("../lib/markdown.ts");
+const { QUESTIONS, figureKey } = await import("../content/experiments.ts");
 
 const TEXT = {
   en: {
@@ -37,6 +39,8 @@ function rfc822(date) {
   return new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12)).toUTCString();
 }
 
+const TODAY = new Date().toISOString().slice(0, 10);
+
 function readNotes() {
   if (!fs.existsSync(NOTES)) return [];
   const bySlug = new Map();
@@ -44,11 +48,12 @@ function readNotes() {
     const m = file.match(/^(.+)\.(en|es)\.md$/);
     if (!m) continue;
     const note = bySlug.get(m[1]) ?? { slug: m[1], versions: {} };
-    note.versions[m[2]] = parseMarkdown(fs.readFileSync(path.join(NOTES, file), "utf8"), { math: "mathml" });
+    note.versions[m[2]] = parseMarkdown(fs.readFileSync(path.join(NOTES, file), "utf8"), { math: "mathml", lang: m[2] });
     bySlug.set(m[1], note);
   }
   return [...bySlug.values()]
     .map((n) => ({ ...n, date: (n.versions.en ?? n.versions.es).meta.date || "" }))
+    .filter((n) => !n.date || n.date <= TODAY) // a note dated later isn't out yet (see lib/notes.ts)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
@@ -56,8 +61,8 @@ function body(blocks, lang, link) {
   return blocks
     .map((b) => {
       if (b.type === "html") return b.html;
-      const caption = b.props.caption ? `: ${xml(b.props.caption)}` : "";
-      return `<p><em><a href="${link}">${TEXT[lang].figure}</a>${caption}</em></p>`;
+      const said = QUESTIONS[figureKey(b.name, b.props)]?.[lang] ?? b.props.caption;
+      return `<p><em><a href="${link}">${TEXT[lang].figure}</a>${said ? `: ${xml(said)}` : ""}</em></p>`;
     })
     .join("\n")
     .replace(/(href|src)="\//g, `$1="${ORIGIN}/`); // feed readers need full addresses

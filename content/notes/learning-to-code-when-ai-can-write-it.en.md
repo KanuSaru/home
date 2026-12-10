@@ -13,7 +13,7 @@ That last part is the catch. Ask an AI for something in a language you've never 
 When you can program, three things change:
 
 - you know what to ask for, so the AI actually speeds you up
-- you can tell when what it gave you is nonsense
+- you can tell when what it gave you is nonsense[^trust]
 - you're not stuck when it's down, or when your credits run out
 
 Often the bug is so small that reading the code yourself is faster than three rounds with a chatbot. You created two objects in the wrong order, and you can see it in ten seconds. The AI can't, because it's focused on the task and doesn't know everything you know about how you want it done.
@@ -43,7 +43,7 @@ Then back to step 1. There's no secret beyond that.
 
 Syntax is the rules of a language: how you write a loop, a function, a class. Every language has its own, so even someone who knows five languages has to learn the rules of a sixth. What they have is speed. If you know Python, JavaScript comes easier, because both are scripting languages. If you know what a pointer is from C++, Rust's smart pointers make sense sooner.
 
-Use a free site with exercises, like W3Schools or Codecademy, or just play with the language in your editor. You're ready to move on when you can declare functions, create objects, join strings and use the basic data structures without looking at a tutorial.
+Use a free site with exercises, like [W3Schools](https://www.w3schools.com/python/) or [Codecademy](https://www.codecademy.com/), or just play with the language in your editor. You're ready to move on when you can declare functions, create objects, join strings and use the basic data structures without looking at a tutorial.
 
 Learning a language is also learning:
 
@@ -69,14 +69,14 @@ You'll get nine projects, each with its features and what it teaches. The start 
 
 Build all nine, start to finish.
 
-And here's the rule that matters: **build them without AI help.** The industry does lean on AI to write code now, and companies want more output than ever. That's exactly why you need the habit of thinking for yourself first. An AI is only as good as the person steering it.
+And here's the rule that matters: **build them without AI help.** The industry does lean on AI to write code now: in Stack Overflow's 2025 survey, 84% of developers were using AI tools or planning to.[^so] That's exactly why you need the habit of thinking for yourself first. An AI is only as good as the person steering it.
 
 When you get stuck, these have an answer for almost everything:
 
-- **W3Schools**: syntax with exercises
-- **GeeksforGeeks**: an explanation of nearly every concept
-- **Stack Overflow**: someone already asked your question, and got a blunt answer
-- **Codecademy**: guided, step by step
+- **[W3Schools](https://www.w3schools.com/)**: syntax with exercises
+- **[GeeksforGeeks](https://www.geeksforgeeks.org/)**: an explanation of nearly every concept
+- **[Stack Overflow](https://stackoverflow.com/)**: someone already asked your question, and got a blunt answer
+- **[Codecademy](https://www.codecademy.com/)**: guided, step by step
 
 ## If you do use AI while learning
 
@@ -86,9 +86,9 @@ I teach programming, and I see the same thing every time: a student with an AI o
 
 **Ask for explanations, not solutions.** "Why does this loop never end?" teaches. "Write me a loop that does X" doesn't. Try telling it: "don't give me the code, give me a hint."
 
-**Give the bug twenty minutes.** Read the error from the bottom up, print the values, shrink the problem. Most of the time you'll find it.
+**Give the bug twenty minutes.** [Read the error](term:read-the-error) from the bottom up, [print the values](term:print-everything), [shrink the problem](term:shrink-the-problem). Most of the time you'll find it.
 
-**The line-by-line test.** Before keeping any code, explain every line out loud. If there's a line you can't explain, you're not done.
+**The line-by-line test.** Before keeping any code, [explain every line out loud](term:rubber-duck). If there's a line you can't explain, you're not done.
 
 ## Things to remember
 
@@ -101,3 +101,6 @@ I teach programming, and I see the same thing every time: a student with an AI o
 ## The short version
 
 Use AI like a tutor while you learn, and like a colleague once you can check its work. Never like a ghostwriter for things you're supposed to understand.
+
+[^trust]: Most developers already check. In [Stack Overflow's 2025 survey](https://survey.stackoverflow.co/2025/ai), more of them distrusted the accuracy of AI tools (46%) than trusted it (33%).
+[^so]: Stack Overflow, [2025 Developer Survey: AI](https://survey.stackoverflow.co/2025/ai).

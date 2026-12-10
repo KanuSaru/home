@@ -3,7 +3,8 @@ import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NotePage } from "@/components/NotesPage";
-import { getNote, getNotes } from "@/lib/notes";
+import { getNote, getNotes, getSeries } from "@/lib/notes";
+import { glossaryFor } from "@/lib/glossary";
 import { JsonLd, noteGraph, noteMeta, siteGraph } from "@/lib/seo";
 
 // every note becomes its own page when the site is built, in both languages
@@ -29,7 +30,7 @@ export default async function Page({ params }: Props) {
     <>
       <JsonLd data={siteGraph("es")} />
       <JsonLd data={noteGraph(note, "es")} />
-      <NotePage note={note} />
+      <NotePage note={note} series={getSeries(note)} glossary={glossaryFor(note)} />
     </>
   );
 }

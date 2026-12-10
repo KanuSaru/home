@@ -491,6 +491,17 @@ export const notesText = {
   latest: { en: "Latest", es: "Lo más reciente" },
   minutes: { en: "{n} min read", es: "{n} min de lectura" },
   toc: { en: "In this note", es: "En esta nota" },
+  // a note that's part of a series (content/series.ts)
+  seriesPart: { en: "Part {n} of {m} of the series", es: "Parte {n} de {m} de la serie" },
+  seriesAll: { en: "The series", es: "La serie" },
+  seriesPrev: { en: "Previous", es: "Anterior" },
+  seriesNext: { en: "Next", es: "Siguiente" },
+  seriesSoon: { en: "out {date}", es: "sale el {date}" },
+  seriesHere: { en: "you're here", es: "estás aquí" },
+  // the "Try this" experiments in a note's figures, counted on Learn ML
+  experiments: { en: "experiments {d}/{n}", es: "experimentos {d}/{n}" },
+  // a term from Learn ML's glossary, shown in a note
+  termMore: { en: "In Learn ML: {module} →", es: "En Aprende ML: {module} →" },
   rss: { en: "RSS feed", es: "Feed RSS" },
   rssHint: {
     en: "Paste it into a feed reader to get new notes as they come out.",

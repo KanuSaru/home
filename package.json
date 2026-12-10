@@ -11,7 +11,8 @@
     "journal:unseal": "node scripts/journal.mjs unseal",
     "journal:answers": "node scripts/journal.mjs answers",
     "og": "node scripts/og.mjs",
-    "feeds": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/feeds.mjs"
+    "feeds": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/feeds.mjs",
+    "check:figures": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-figures.mjs"
   },
   "dependencies": {
     "dither-model": "^1.0.1",
@@ -26,6 +27,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "playwright-core": "^1.65.2",
     "typescript": "^5"
   }
 }

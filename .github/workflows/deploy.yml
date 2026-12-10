@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # every morning, so a note dated today goes live without a push (see lib/notes.ts)
+  schedule:
+    - cron: "0 10 * * *" # 10:00 UTC, 5:00 in Barranquilla
   workflow_dispatch:
 
 permissions:
@@ -17,8 +20,14 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      fresh: ${{ steps.fresh.outputs.fresh }}
     steps:
       - uses: actions/checkout@v4
+      # on the morning rebuild, is a note going live today? Only then is there news for IndexNow
+      - id: fresh
+        run: |
+          if grep -lqs "^date: $(date -u +%F)" content/notes/*.md; then echo "fresh=true" >> "$GITHUB_OUTPUT"; else echo "fresh=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
         with:
           node-version: 26
@@ -59,6 +68,8 @@ jobs:
           sparse-checkout: scripts/indexnow.mjs
           sparse-checkout-cone-mode: false
       - name: IndexNow
+        # a push always has news; the morning rebuild only when a note went live today
+        if: github.event_name != 'schedule' || needs.build.outputs.fresh == 'true'
         continue-on-error: true
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}

@@ -5,12 +5,28 @@
 //   ::moons  a row of moons  dates="a,b,c" labels="x|y|z" caption
 //   ::ramp   a gray ramp, then thresholded, then dithered    labels="a|b|c" caption
 //   ::bayer  the 4×4 threshold grid                           caption
-// plus the diagrams in LearnFigures.tsx (::loop, ::pca, ::descent…).
+// plus the diagrams in LearnFigures.tsx (::loop, ::houses, ::landscape…)
+// and the interactive figures in LlmFigures.tsx (::softmax, ::sampling, ::kvcache…),
+// MathsFigures.tsx (::minkowski, ::stepsize, ::pcafit…) and DitherFigures.tsx (::dither).
+//
+// The interactive files are loaded only by the notes that use them: each is its own chunk,
+// still rendered into the page at build time, so the figure is there before its code arrives.
 
 import { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import { DitherMoon } from "dither-moon/react";
 import { useLang } from "@/lib/i18n";
 import { LearnFigure } from "@/components/LearnFigures";
+
+const LlmFigure = dynamic(() => import("@/components/LlmFigures").then((m) => m.LlmFigure));
+const MathsFigure = dynamic(() => import("@/components/MathsFigures").then((m) => m.MathsFigure));
+const DitherFigure = dynamic(() => import("@/components/DitherFigures").then((m) => m.DitherFigure));
+
+// which file draws which interactive figure; a new figure needs its name here too
+// (npm run check:figures fails on a figure that renders nothing)
+const LLM = new Set(["likelihood", "outliers", "softmax", "pipeline", "tokens", "attention", "sampling", "generate", "phases", "kvcache", "prefix", "quantize", "bandwidth"]);
+const MATHS = new Set(["minkowski", "dice", "stepsize", "valleys", "pcafit", "unmix", "tangent"]);
+const DITHER = new Set(["dither"]);
 
 // a plain white ball: no map, so only the lighting shows
 const FLAT = { width: 1, height: 1, albedo: [255] };
@@ -144,6 +160,9 @@ export function NoteFigure({ name, props }: { name: string; props: Record<string
   if (name === "moons") return <MoonRow p={props} />;
   if (name === "ramp") return <Ramp p={props} />;
   if (name === "bayer") return <Bayer p={props} />;
-  // the diagrams of the Learn ML notes live in their own file
+  // the diagrams of the Learn ML notes, and the interactive ones, live in their own files
+  if (LLM.has(name)) return <LlmFigure name={name} props={props} />;
+  if (MATHS.has(name)) return <MathsFigure name={name} props={props} />;
+  if (DITHER.has(name)) return <DitherFigure name={name} props={props} />;
   return LearnFigure({ name, props }) ?? null;
 }

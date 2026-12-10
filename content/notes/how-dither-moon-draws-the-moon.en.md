@@ -14,7 +14,7 @@ This note goes through it one step at a time. Every moon below is live: it shows
 
 A phase is just geometry. The Sun always lights half of the Moon; what changes is how much of that lit half faces us. That depends on the angle between the Sun and the Earth as seen from the Moon, called the **phase angle**. At 0° we see the whole lit side (full moon); at 180° we see none of it (new moon).
 
-To get that angle, the library computes where the Sun and the Moon are in the sky for the given moment, using the classic low-precision series from Jean Meeus's *Astronomical Algorithms*. The Sun needs a mean position plus a correction for Earth's elliptical orbit. The Moon needs more: its mean position plus the largest wobbles caused by its own tilted, stretched orbit and by the Sun pulling on it. The biggest of those terms alone moves it by more than 6°. From the two positions comes the phase angle, and from that the lit fraction:
+To get that angle, the library computes where the Sun and the Moon are in the sky for the given moment, using the classic low-precision series from Jean Meeus's *Astronomical Algorithms*.[^meeus] The Sun needs a mean position plus a correction for Earth's elliptical orbit. The Moon needs more: its mean position plus the largest wobbles caused by its own tilted, stretched orbit and by the Sun pulling on it. The biggest of those terms alone moves it by more than 6°. From the two positions comes the phase angle, and from that the lit fraction:
 
 ```
 lit fraction = (1 + cos(phase angle)) / 2
@@ -43,7 +43,7 @@ On top of that goes a tone curve that keeps most of the lit side solid and leave
 
 ## 3. Wrapping NASA's map around it
 
-Next comes the surface. NASA's Scientific Visualization Studio publishes the [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), a color map and an elevation map of the whole Moon built from Lunar Reconnaissance Orbiter data, free for anyone to use.
+Next comes the surface. NASA's Scientific Visualization Studio publishes the [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), a color map and an elevation map of the whole Moon built from Lunar Reconnaissance Orbiter data, free for anyone to use.[^nasa]
 
 Each point of the sphere becomes a latitude and a longitude, and those become a position on the map. The map was prepared ahead of time: turned into grays, shrunk to 512 × 256, slightly blurred, and pushed toward two tones. The dark seas (*maria*) sit around one level and the bright highlands around another, and at this size it reads best when highlands come out almost solid and the seas as an even dot pattern. Fine detail like small craters and bright rays only turns into noise when there are this few pixels.
 
@@ -65,7 +65,7 @@ The tilt is worked out in the Moon's own frame and then turned back to the view.
 
 At this point every pixel has a brightness between 0 and 1, but the moon is drawn in one color on nothing: each pixel is either ink or empty. The simplest rule is a threshold: on if the brightness is over one half. It throws away everything in between.
 
-**Ordered dithering** gives each pixel its own threshold instead, taken from a small grid that repeats across the image. dither-moon uses the 4 × 4 **Bayer matrix**: the numbers 0 to 15, arranged so that consecutive thresholds land as far apart as possible.
+**Ordered dithering** gives each pixel its own threshold instead, taken from a small grid that repeats across the image. dither-moon uses the 4 × 4 **Bayer matrix**[^bayer]: the numbers 0 to 15, arranged so that consecutive thresholds land as far apart as possible.
 
 ::bayer caption="The 4 × 4 Bayer matrix. Each pixel is compared with the cell it falls on, as (value + 0.5) / 16. Brighter cells mean a higher threshold."
 
@@ -74,6 +74,8 @@ So a 50% gray turns into a checkerboard, 25% into one dot every other pixel and 
 ::ramp labels="Smooth gray|One threshold for every pixel|Ordered dithering (4 × 4 Bayer)" caption="The same left-to-right ramp three ways."
 
 Why not error diffusion, like Floyd–Steinberg, which usually looks more natural? Because the moon moves. Error diffusion passes each pixel's rounding error on to its neighbors, so a tiny change anywhere reshuffles the dots across the image, and an animation shimmers. With an ordered grid the pattern stays pinned to the screen, each pixel is decided on its own, and a slowly swaying moon stays calm. It's also very cheap: one comparison per pixel.
+
+::dither caption="A ball lit from the side, drawn in pure on and off. Blue pixels are the ones the last move of the light flipped."
 
 The night side isn't completely empty either. It keeps 5% of the surface brightness, which is just enough for the brightest highlands to cross the lowest thresholds as sparse dots, a little like earthshine.
 
@@ -104,8 +106,6 @@ npm install dither-moon
 
 The phase math is also there on its own (`moonPhase()`, `nextFullMoon()`), with no dependencies. The code is on [GitHub](https://github.com/KanuSaru/dither-moon) and the package is on [npm](https://www.npmjs.com/package/dither-moon).
 
-### Sources
-
-- Jean Meeus, *Astronomical Algorithms*, 2nd ed. (Willmann-Bell, 1998): positions of the Sun and the Moon, and the phase angle.
-- NASA Scientific Visualization Studio, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), from Lunar Reconnaissance Orbiter (LROC and LOLA) data.
-- Bryce E. Bayer, "An optimum method for two-level rendition of continuous-tone pictures" (1973): the threshold matrix.
+[^meeus]: Jean Meeus, *Astronomical Algorithms*, 2nd ed. (Willmann-Bell, 1998): positions of the Sun and the Moon, and the phase angle.
+[^nasa]: NASA Scientific Visualization Studio, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), from Lunar Reconnaissance Orbiter (LROC and LOLA) data.
+[^bayer]: Bryce E. Bayer, "An optimum method for two-level rendition of continuous-tone pictures" (1973): the threshold matrix.

@@ -48,7 +48,12 @@ function notes() {
     n[m[2]] = frontMatter(path.join(NOTES, f));
     bySlug.set(m[1], n);
   }
-  return [...bySlug.values()];
+  // a note dated later isn't out yet (see lib/notes.ts), so it gets no preview image either
+  const today = new Date().toISOString().slice(0, 10);
+  return [...bySlug.values()].filter((n) => {
+    const date = (n.en ?? n.es)?.date;
+    return !date || date <= today;
+  });
 }
 
 function dateLabel(date) {

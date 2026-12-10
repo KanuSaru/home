@@ -3,12 +3,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { buildId, checkId, learn, phases, resId, type Module, type Phase, type Resource } from "@/content/learn";
 import { useLang, useT } from "@/lib/i18n";
-import { config } from "@/content/site";
+import { config, notesText } from "@/content/site";
+import { EXPERIMENTS, experimentId, experimentsOf } from "@/content/experiments";
+import { PROGRESS_KEY } from "@/lib/progress";
 import { NotesList, formatNoteDate } from "@/components/NotesPage";
 import { PageLink } from "@/lib/route";
 import type { NoteSummary } from "@/lib/notes";
 
-const KEY = "learn-progress-v1";
+const KEY = PROGRESS_KEY; // shared with the notes' figures, which save their experiments there
 const HIDE_KEY = "learn-hide-done";
 const CELLS = 24; // the progress bar is drawn as a row of cells, like a game's HP bar
 
@@ -38,6 +40,11 @@ const GROUPS: { key: string; ids: Map<number, string> }[] = [
   ...phases.flatMap((p) => p.modules.map((m) => ({ key: `${p.id}.${m.id}`, ids: new Map(m.res.map((r) => [r.n, resId(p, m, r)])) }))),
   ...phases.map((p) => ({ key: `check.${p.id}`, ids: new Map(p.check.map((c) => [c.n, checkId(p, c)])) })),
   ...phases.map((p) => ({ key: buildId(p), ids: new Map([[0, buildId(p)]]) })),
+  // the notes' experiments: one group per figure, a slot per experiment (content/experiments.ts)
+  ...Object.entries(EXPERIMENTS).map(([fig, list]) => ({
+    key: `fx.${fig}`,
+    ids: new Map(list.flatMap((x, slot) => (x ? [[slot, experimentId(fig, x)] as [number, string]] : []))),
+  })),
 ];
 
 function toCode(done: Done) {
@@ -207,11 +214,13 @@ function ModuleBlock({
   m,
   done,
   toggle,
+  notes,
 }: {
   p: Phase;
   m: Module;
   done: Done;
   toggle: (id: string) => void;
+  notes: NoteSummary[];
 }) {
   const t = useT();
   const { d, n } = count(done, p, m);
@@ -260,6 +269,12 @@ function ModuleBlock({
           ))}
         </dl>
       )}
+      {notes.length > 0 && (
+        <div className="module-notes">
+          <p className="widget-title">{t(learn.labels.notes)}</p>
+          <NotesList notes={notes} compact extra={(n) => <Experiments note={n} done={done} />} />
+        </div>
+      )}
       <ul className="res">
         {[...m.res]
           .sort((a, b) => a.level - b.level)
@@ -300,6 +315,16 @@ function ModuleBlock({
       </ul>
     </article>
   );
+}
+
+/** How many of a note's figure experiments are done, saved by the note's page in this browser. */
+function Experiments({ note, done }: { note: NoteSummary; done: Done }) {
+  const { lang } = useLang();
+  const t = useT();
+  const ids = experimentsOf((note.versions[lang] ?? note.versions.en ?? note.versions.es)?.figures ?? []);
+  if (!ids.length) return null;
+  const d = ids.filter((id) => done[id]).length;
+  return <span className={`tag note-exp ${d === ids.length ? "is-done" : ""}`}>{t(notesText.experiments, { d, n: ids.length })}</span>;
 }
 
 function Backup({ done, onLoad }: { done: Done; onLoad: (next: Done) => void }) {
@@ -434,8 +459,10 @@ function Glossary({ go }: { go: (target: string) => void }) {
   );
 }
 
-export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
+export function LearnPage({ reads = [], notes = [] }: { reads?: NoteSummary[]; notes?: NoteSummary[] }) {
   const t = useT();
+  // a module's own notes, in the order content/learn.ts lists them; unpublished ones aren't in `notes`
+  const notesOf = (m: Module) => (m.notes ?? []).flatMap((slug) => notes.filter((n) => n.slug === slug));
   const { lang } = useLang();
   const [done, setDone] = useState<Done>({});
   const [hide, setHide] = useState(false);
@@ -474,7 +501,19 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
+    // a note open in another tab ticks its experiments into the same store
+    const fromOtherTab = (e: StorageEvent) => {
+      if (e.key !== KEY) return;
+      try {
+        const next = JSON.parse(e.newValue || "{}");
+        if (next && typeof next === "object") setDone(next);
+      } catch {}
+    };
+    window.addEventListener("storage", fromOtherTab);
+    return () => {
+      window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener("storage", fromOtherTab);
+    };
   }, [go]);
 
   const save = (next: Done) => {
@@ -628,7 +667,7 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
               {reads.length > 0 && (
                 <div className="reads">
                   <p className="widget-title">{t(learn.how.reads)}</p>
-                  <NotesList notes={reads} compact />
+                  <NotesList notes={reads} compact extra={(n) => <Experiments note={n} done={done} />} />
                 </div>
               )}
             </section>
@@ -764,7 +803,7 @@ export function LearnPage({ reads = [] }: { reads?: NoteSummary[] }) {
 
               <QueryCtx.Provider value={q}>
                 {mods.map((m) => (
-                  <ModuleBlock key={m.id} p={p} m={m} done={done} toggle={toggle} />
+                  <ModuleBlock key={m.id} p={p} m={m} done={done} toggle={toggle} notes={notesOf(m)} />
                 ))}
               </QueryCtx.Provider>
 
