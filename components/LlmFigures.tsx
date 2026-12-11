@@ -1235,6 +1235,7 @@ function Sampling({ p }: { p: P }) {
     const add = Array(10).fill(0);
     const got: string[] = [];
     for (let n = 0; n < times; n++) {
+      // eslint-disable-next-line react-hooks/purity -- draw() only runs from a click
       let r = Math.random() * d.keptMass;
       let item = lastKept;
       for (let i = 0; i < d.items.length; i++) {
@@ -1247,6 +1248,7 @@ function Sampling({ p }: { p: P }) {
       const row = rowOf(item);
       add[row]++;
       const pool = row === 8 ? PLAUSIBLE[lang] : ODD[lang];
+      // eslint-disable-next-line react-hooks/purity -- draw() only runs from a click
       got.push(row < 8 ? cands[row][0] : pool[Math.floor(Math.random() * pool.length)]);
     }
     setTally((tl) => tl.map((v, i) => v + add[i]));
@@ -1387,6 +1389,7 @@ function Generate({ p }: { p: P }) {
     if (n >= reply.length) setEnded(true);
     else setN(n + 1);
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- one step per render while running, on purpose: the timer chain stops when it ends
   useEffect(() => {
     if (!running) return;
     if (stop) {

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/feeds.mjs && node scripts/og.mjs && next build && node scripts/html-lang.mjs",
     "start": "npx serve out",
-    "lint": "next lint",
+    "lint": "eslint",
     "journal:seal": "node scripts/journal.mjs seal",
     "journal:unseal": "node scripts/journal.mjs unseal",
     "journal:answers": "node scripts/journal.mjs answers",
@@ -18,8 +18,8 @@
     "dither-model": "^1.0.2",
     "dither-moon": "^1.2.1",
     "dither-player": "^1.0.1",
-    "katex": "^0.16.11",
-    "next": "^15.5.0",
+    "katex": "^0.19.1",
+    "next": "^16.5.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
@@ -27,6 +27,8 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
     "playwright-core": "^1.65.2",
     "typescript": "^5"
   }

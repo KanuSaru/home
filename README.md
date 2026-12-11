@@ -41,6 +41,7 @@ The build runs four steps (`npm run build`):
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # the whole site, in out/
+npm run lint     # ESLint: pull requests have to pass it
 npm run og       # only the link preview images
 npm run feeds    # only the RSS feeds
 npm run check:figures   # every note in a browser: see below

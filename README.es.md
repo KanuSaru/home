@@ -44,6 +44,7 @@ La compilación tiene cuatro pasos (`npm run build`):
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # el sitio completo, en out/
+npm run lint     # ESLint: los pull requests tienen que pasarlo
 npm run og       # solo las imágenes de vista previa
 npm run feeds    # solo los feeds RSS
 npm run check:figures   # cada nota en un navegador: ver abajo

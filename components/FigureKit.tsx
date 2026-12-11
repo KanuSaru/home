@@ -136,6 +136,7 @@ function Tasks({ items }: { items: Task[] }) {
     if (was.length) setDone((d) => ({ ...d, ...Object.fromEntries(was.map((it) => [it.id, true])) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [figure]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- checks after every render on purpose; it only sets state when an experiment was newly done
   useEffect(() => {
     const now = items.filter((it) => it.done && !done[it.id]);
     if (!now.length) return;
