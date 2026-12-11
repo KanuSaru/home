@@ -2070,6 +2070,18 @@ main {
   overflow-wrap: anywhere;
 }
 
+.gb-reply {
+  margin: 0.5rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--rule);
+}
+
+.gb-reply-who {
+  margin: 0 0 0.15rem;
+  font-size: 0.875em;
+  color: var(--ash);
+}
+
 .my-button {
   display: block;
   image-rendering: pixelated;

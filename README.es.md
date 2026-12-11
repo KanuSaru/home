@@ -205,7 +205,8 @@ que no soportarías que alguien leyera.
 
 Los mensajes los guarda el Worker de leave-a-mark. Su dirección y la clave **de sitio** de
 Turnstile (pública) están en `config.guestbook` en `content/site.ts`. Los mensajes se
-aprueban o se borran en `/admin` del Worker, y cuando alguien firma llegan un mensaje de
+aprueban, se borran o se responden en `/admin` del Worker (la respuesta aparece bajo su
+mensaje), y cuando alguien firma llegan un mensaje de
 Discord y un correo. La configuración y los secretos del Worker viven en el repo de
 leave-a-mark y en Cloudflare, nunca aquí. La página del libro de visitas también muestra el
 botón de 88×31 (`public/button.gif`, con una versión fija `button.png`) y el código que otros

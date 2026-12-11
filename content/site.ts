@@ -542,6 +542,7 @@ export const guestbookText = {
   tooMany: { en: "That's a lot of messages for one hour. Try again later.", es: "Son muchos mensajes en una hora. Inténtalo más tarde." },
   failed: { en: "Something went wrong. Try again in a while.", es: "Algo salió mal. Inténtalo en un rato." },
   messagesTitle: { en: "Messages", es: "Mensajes" },
+  reply: { en: "Kanu replied", es: "Kanu respondió" },
   empty: { en: "No messages yet. Be the first!", es: "Aún no hay mensajes. ¡Sé el primero!" },
   loading: { en: "Loading…", es: "Cargando…" },
   unavailable: { en: "The messages can't be loaded right now.", es: "Los mensajes no se pueden cargar ahora." },

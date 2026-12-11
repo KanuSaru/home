@@ -14,10 +14,24 @@ const API = config.guestbook.api.replace(/\/$/, "");
 const SITE_KEY = config.guestbook.turnstileSiteKey;
 const LIMIT = 600;
 
-type Entry = { id: number; name: string; website: string; message: string; date: string };
+type Entry = {
+  id: number;
+  name: string;
+  website: string;
+  message: string;
+  date: string;
+  reply?: { message: string; date: string } | null; // my reply from the admin page
+};
 
 const SAMPLE: Entry[] = [
-  { id: 2, name: "Ana", website: "https://example.com", message: "Love the lily! The moon is so cool.", date: "2026-11-01T18:00:00Z" },
+  {
+    id: 2,
+    name: "Ana",
+    website: "https://example.com",
+    message: "Love the lily! The moon is so cool.",
+    date: "2026-11-01T18:00:00Z",
+    reply: { message: "Thank you, Ana!", date: "2026-11-02T09:00:00Z" },
+  },
   { id: 1, name: "Sam", website: "", message: "Hi from another tiny site :)", date: "2026-10-31T21:00:00Z" },
 ];
 
@@ -258,6 +272,12 @@ export function GuestbookPage() {
                     <time dateTime={e.date}>{formatDate(e.date, lang)}</time>
                   </p>
                   <p className="gb-msg">{e.message}</p>
+                  {e.reply?.message && (
+                    <div className="gb-reply">
+                      <p className="gb-reply-who">{t(g.reply)}</p>
+                      <p className="gb-msg">{e.reply.message}</p>
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>

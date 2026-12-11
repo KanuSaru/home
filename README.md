@@ -190,8 +190,8 @@ answer can fall to a word list. Don't seal anything you couldn't live with being
 ### Guestbook
 
 Messages are kept by the leave-a-mark Worker. Its address and Turnstile's **site** key
-(public) are in `config.guestbook` in `content/site.ts`. You approve or delete messages at
-the Worker's `/admin`, and get a Discord message and an email when someone signs. The
+(public) are in `config.guestbook` in `content/site.ts`. You approve, delete or reply to messages
+at the Worker's `/admin` (a reply shows under its message), and get a Discord message and an email when someone signs. The
 Worker's settings and secrets live in the leave-a-mark repo and in Cloudflare, never here.
 The guestbook page also shows the 88×31 button (`public/button.gif`, with a still
 `button.png`) and the code others can copy to link to the site.
