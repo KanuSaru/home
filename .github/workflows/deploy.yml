@@ -23,12 +23,12 @@ jobs:
     outputs:
       fresh: ${{ steps.fresh.outputs.fresh }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # on the morning rebuild, is a note going live today? Only then is there news for IndexNow
       - id: fresh
         run: |
           if grep -lqs "^date: $(date -u +%F)" content/notes/*.md; then echo "fresh=true" >> "$GITHUB_OUTPUT"; else echo "fresh=false" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
@@ -36,7 +36,7 @@ jobs:
       # domain), "/home" if it were ever served from kanusaru.github.io/home again.
       # No edits needed when that changes.
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       # GitHub can report the address as http:// even with HTTPS enforced; the site is
       # only ever served over https, so every address it writes (sitemap, canonical
       # links, previews) uses https.
@@ -48,8 +48,7 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - run: touch out/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: out
 
@@ -61,9 +60,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       # tell Bing (and the other IndexNow engines) about the pages; never fails the deploy
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: scripts/indexnow.mjs
           sparse-checkout-cone-mode: false
