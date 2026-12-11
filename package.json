@@ -15,9 +15,9 @@
     "check:figures": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-figures.mjs"
   },
   "dependencies": {
-    "dither-model": "^1.0.1",
-    "dither-moon": "^1.2.0",
-    "dither-player": "^1.0.0",
+    "dither-model": "^1.0.2",
+    "dither-moon": "^1.2.1",
+    "dither-player": "^1.0.1",
     "katex": "^0.16.11",
     "next": "^15.5.0",
     "react": "^19.1.0",
