@@ -92,11 +92,7 @@ I teach programming, and I see the same thing every time: a student with an AI o
 
 ## Things to remember
 
-- **Impostor syndrome is normal.** Everyone feels it. Learning the next thing is what quiets it, for a while.
-- **It's your path.** Don't measure yourself against other people's.
-- **Ask the small questions.** An AI is a tutor that's awake at 3 a.m. and never gets tired of "why?".
-- **Don't slide into copy and paste.** The moment you're pasting code you don't understand, you've stopped learning.
-- **Find people.** A community of others who are learning pulls you up with it.
+Everyone feels impostor syndrome, and learning the next thing is what quiets it, for a while. It's your path, so don't measure yourself against other people's. Ask the small questions: an AI is a tutor that's awake at 3 a.m. and never gets tired of "why?". Watch for the slide into copy and paste, because the moment you're pasting code you don't understand, you've stopped learning. And find people who are learning too; they pull you up with them.
 
 ## The short version
 

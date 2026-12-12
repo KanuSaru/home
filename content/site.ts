@@ -432,7 +432,7 @@ export const me = {
   dream: {
     title: { en: "A dream", es: "Un sueño" },
     text: {
-      en: "My biggest dream is to teach, or to lead the education of young people who really want to unlock their potential. It's something I missed growing up: a mentor to guide me and push me to give everything, to build my foundations and make things with a positive impact on the world.",
+      en: "My biggest dream is to teach, or to lead the education of young people who really want to get everything they can out of themselves. It's something I missed growing up: a mentor to guide me and push me to give everything, to build my foundations and make things with a positive impact on the world.",
       es: "Mi mayor sueño es educar, o ser la cabeza que coordine la educación de jóvenes que realmente quieran explotar su potencial. Es algo que me faltó de joven: un mentor que me guiara y exprimiera todo de mí para formar mis bases y desarrollar cosas con un impacto positivo en el mundo.",
     },
     more: {

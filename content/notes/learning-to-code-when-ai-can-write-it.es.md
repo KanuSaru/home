@@ -92,11 +92,7 @@ Doy clases de programación, y siempre veo lo mismo: un estudiante con una IA ab
 
 ## Para tener presente
 
-- **El síndrome del impostor es normal.** Todos lo sentimos. Aprender lo siguiente es lo que lo calma, por un rato.
-- **Es tu camino.** No te midas con el de los demás.
-- **Haz las preguntas pequeñas.** Una IA es un tutor que está despierto a las 3 a. m. y nunca se cansa de un "¿por qué?".
-- **No te deslices al copiar y pegar.** En el momento en que pegas código que no entiendes, dejaste de aprender.
-- **Busca gente.** Una comunidad de personas que también están aprendiendo te jala hacia arriba.
+Todos sentimos el síndrome del impostor, y aprender lo siguiente es lo que lo calma, por un rato. Es tu camino, así que no te midas con el de los demás. Haz las preguntas pequeñas: una IA es un tutor que está despierto a las 3 a. m. y nunca se cansa de un "¿por qué?". Cuidado con deslizarte al copiar y pegar, porque en el momento en que pegas código que no entiendes, dejaste de aprender. Y busca gente que también esté aprendiendo; te jala hacia arriba.
 
 ## La versión corta
 

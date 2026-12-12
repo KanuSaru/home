@@ -72,8 +72,8 @@ export const learn = {
         es: "Un autodidacta es alguien que se enseña a sí mismo. Es un hábito, no un talento: lee o mira un poco, y de inmediato pruébalo con tus propias manos antes de seguir.",
       },
       {
-        en: "Watching someone solve a problem feels like learning, but understanding doesn't stick until you get stuck and work your way out. Every resource below is something to use actively — pause the video and code along, redo the maths on paper, break the example and fix it. If a section feels too hard, drop back one level rather than pushing through confused.",
-        es: "Ver a alguien resolver un problema se siente como aprender, pero la comprensión no se queda hasta que te atascas y sales por tu cuenta. Cada recurso de abajo es para usarlo activamente — pausa el video y programa a la par, rehaz las matemáticas en papel, rompe el ejemplo y arréglalo. Si una sección se siente muy difícil, baja un nivel en vez de seguir adelante confundido.",
+        en: "Watching someone solve a problem feels like learning, but understanding doesn't stick until you get stuck and work your way out. Every resource below is something to use actively: pause the video and code along, redo the maths on paper, break the example and fix it. If a section feels too hard, drop back one level rather than pushing through confused.",
+        es: "Ver a alguien resolver un problema se siente como aprender, pero la comprensión no se queda hasta que te atascas y sales por tu cuenta. Cada recurso de abajo es para usarlo activamente: pausa el video y programa a la par, rehaz las matemáticas en papel, rompe el ejemplo y arréglalo. Si una sección se siente muy difícil, baja un nivel en vez de seguir adelante confundido.",
       },
     ],
   },
@@ -794,7 +794,7 @@ export const phases: Phase[] = [
         body: { en: "Built for images, where meaning lives in patches of nearby pixels.", es: "Hecha para imágenes, donde el significado vive en parches de píxeles cercanos." },
         res: [
           r(0, "fast.ai: Practical Deep Learning", "https://course.fast.ai/", "course", "You train a working image classifier in lesson one.", "Entrenas un clasificador de imágenes que funciona desde la primera lección.", true),
-          r(1, "Stanford CS231n: Notes", "https://cs231n.github.io/", "read", "The classic deep dive on CNNs.", "La inmersión clásica en las CNN.", false, 3),
+          r(1, "Stanford CS231n: Notes", "https://cs231n.github.io/", "read", "The classic course notes on CNNs.", "Los apuntes clásicos sobre las CNN.", false, 3),
         ],
       },
       {
