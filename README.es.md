@@ -15,7 +15,8 @@ con GitHub Pages. No tiene servidor propio.
 - **Las páginas** se generan antes: `next build` escribe cada página como un archivo HTML en
   `out/`, y GitHub Pages sirve esa carpeta. Cada página existe dos veces, `/work/` en inglés
   y `/es/work/` en español; el selector de idioma pasa de una a otra y recuerda la elección
-  del visitante.
+  del visitante. En la primera visita sigue el primer idioma del navegador que sea español o
+  inglés, y si no hay ninguno, inglés; los rastreadores se quedan en la dirección.
 - **Los widgets en vivo** (lo que estoy escuchando, mi estado en Discord, el clima, los
   visitantes, el ánimo) los llena el navegador del visitante con APIs públicas: ListenBrainz
   (con portadas de álbum del Cover Art Archive y de iTunes), Lanyard, Open-Meteo, GoatCounter

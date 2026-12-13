@@ -18,14 +18,20 @@ export function swapLang(path: string, to: Lang) {
   return to === "es" ? `/es${withSlash}` : withSlash;
 }
 
+/** The browser's first language that is Spanish or English; English when it lists neither. */
+function browserLang(): Lang {
+  const codes = (navigator.languages?.length ? navigator.languages : [navigator.language || ""]).map((c) => c.slice(0, 2).toLowerCase());
+  return codes.find((c): c is Lang => c === "es" || c === "en") ?? "en";
+}
+
 const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
   lang: "en",
   setLang: () => {},
 });
 
 // The address decides the language, so search engines see each page in both:
-// /work/ is English, /es/work/ is Spanish. A visitor's choice is remembered in their
-// browser, and a page opened in the other language takes them to theirs.
+// /work/ is English, /es/work/ is Spanish. On arrival a visitor goes to theirs: the one
+// they chose before (remembered in their browser), else their browser's.
 export function LangProvider({ children }: { children: React.ReactNode }) {
   const path = usePathname() ?? "/";
   const router = useRouter();
@@ -36,12 +42,13 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   }, [lang]);
 
   useEffect(() => {
+    let saved: string | null = null;
     try {
-      const saved = localStorage.getItem("lang");
-      if ((saved === "en" || saved === "es") && saved !== lang) {
-        router.replace(swapLang(path, saved) + window.location.hash);
-      }
+      saved = localStorage.getItem("lang");
     } catch {}
+    // Crawlers keep the address: Google renders pages with an English browser.
+    const wanted = saved === "en" || saved === "es" ? saved : /bot|crawl|spider|slurp/i.test(navigator.userAgent) ? lang : browserLang();
+    if (wanted !== lang) router.replace(swapLang(path, wanted) + window.location.search + window.location.hash);
     // only on arrival; after that the switch is the only thing that changes it
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -51,7 +58,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
       try {
         localStorage.setItem("lang", l);
       } catch {}
-      if (l !== lang) router.push(swapLang(path, l) + window.location.hash, { scroll: false });
+      if (l !== lang) router.push(swapLang(path, l) + window.location.search + window.location.hash, { scroll: false });
     },
     [lang, path, router],
   );

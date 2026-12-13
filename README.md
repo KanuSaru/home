@@ -14,7 +14,8 @@ by GitHub Pages. There's no server of its own.
 - **Pages** are built ahead of time: `next build` writes every page as an HTML file to
   `out/`, and GitHub Pages serves that folder. Each page exists twice, `/work/` in English
   and `/es/work/` in Spanish; the language switch moves between them and remembers the
-  visitor's choice.
+  visitor's choice. A first visit follows the browser's first language that is Spanish or
+  English, else English; crawlers keep the address.
 - **Live widgets** (what I'm listening to, Discord status, weather, visitors, mood) are
   filled in by the visitor's browser from public APIs: ListenBrainz (with album covers
   from the Cover Art Archive and iTunes), Lanyard, Open-Meteo, GoatCounter and imood.
