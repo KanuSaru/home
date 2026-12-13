@@ -3866,6 +3866,37 @@ mark.hl {
   }
 }
 
+/* ---------- a note's comments: leave-a-mark's widget in the site's colours ---------- */
+
+.note-comments {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  margin-top: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1.0625rem;
+  --lm-ink: var(--bone);
+  --lm-muted: var(--ash);
+  --lm-line: var(--rule);
+  --lm-accent: var(--blue);
+  --lm-on-ink: var(--ground);
+  --lm-field: var(--panel);
+  --lm-mono: var(--data);
+}
+
+.note-comments h2 {
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-variation-settings: "wdth" 118;
+}
+
+/* what others wrote comes first, then the form */
+.note-comments .lm-list {
+  order: -1;
+}
+
 /* ---------- a note's sources, series and glossary terms ---------- */
 
 /* footnote marks: a small number after the claim, and the list at the end */

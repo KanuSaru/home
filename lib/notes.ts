@@ -68,6 +68,8 @@ function readNotes(dir = DIR): Note[] {
     const m = file.match(/^(.+)\.(en|es)\.md$/);
     if (!m) continue;
     const [, slug, lang] = m as unknown as [string, string, "en" | "es"];
+    // the address is also the note's comment thread, which leave-a-mark's worker only takes plain and short
+    if (!/^[a-z0-9-]{1,90}$/.test(slug)) throw new Error(`${file}: a note's file name is lower-case letters, digits and dashes, up to 90`);
     const { meta, blocks } = parseMarkdown(fs.readFileSync(path.join(dir, file), "utf8"), { lang });
     const note = bySlug.get(slug) ?? { slug, date: "", versions: {} };
     const tags = (meta.tags || "").split(",").map((t) => t.trim()).filter(Boolean);

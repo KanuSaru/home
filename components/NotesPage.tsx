@@ -9,6 +9,7 @@ import { series as allSeries } from "@/content/series";
 import { useLang, useT } from "@/lib/i18n";
 import { NoteLink, PageLink } from "@/lib/route";
 import { NoteFigure } from "@/components/NoteFigures";
+import { NoteComments } from "@/components/NoteComments";
 
 type Lang = "en" | "es";
 
@@ -331,6 +332,7 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
         )}
       </div>
       {inSeries && <SeriesNav parts={series} slug={note.slug} name={note.series!} />}
+      <NoteComments slug={note.slug} />
       <p className="note-back">
         <PageLink to="notes">← {t(notesText.all)}</PageLink>
       </p>

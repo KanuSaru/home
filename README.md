@@ -132,6 +132,9 @@ in `public/notes/` and write `![what it shows](/notes/picture.png)`).
   title, each `###` inside its `##`. On phones the list opens and closes; on
   wide screens it stays open, and a copy in the sidebar follows the reading and marks the
   section on screen. Each heading ends in a `#` that links to it.
+- **Comments**: every note ends with its comments, from the guestbook's worker
+  ([leave-a-mark](https://github.com/KanuSaru/leave-a-mark)) with `notes/<address>` as the
+  thread, so they're approved on the same admin page. They load when the reader nears the end.
 - **Series**: notes with the same `series:` go in date order. Each shows "Part 2 of 3" under
   its title and every part at the end; parts not out yet show their date, without a link.
 - **Experiments**: the "Try this" steps in the interactive figures are saved with Learn

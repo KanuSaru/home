@@ -141,6 +141,10 @@ Después escribe normal: títulos con `##`, párrafos, listas con `-`, `**negrit
   título, cada `###` dentro de su `##`. En el móvil la lista se abre y se cierra; en
   pantallas anchas queda abierta, y una copia en la barra lateral acompaña la lectura y marca
   la sección que está en pantalla. Cada título termina en un `#` que enlaza a él.
+- **Comentarios**: cada nota termina con sus comentarios, del worker del libro de visitas
+  ([leave-a-mark](https://github.com/KanuSaru/leave-a-mark)) con `notes/<dirección>` como
+  hilo, así que se aprueban en la misma página de administración. Cargan cuando el lector se
+  acerca al final.
 - **Series**: las notas con el mismo `series:` van en orden de fecha. Cada una muestra "Parte 2
   de 3" bajo su título y todas las partes al final; las que aún no salen muestran su fecha, sin
   enlace.
