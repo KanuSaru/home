@@ -168,15 +168,15 @@ export function MoonReadout() {
   return (
     <dl className="moon-readout">
       <div>
-        <dt className="sr-only">Phase</dt>
+        <dt className="sr-only">{t(w.moon.phaseLabel)}</dt>
         <dd className="readout big">{t(w.moon.phases[m.phaseIndex])}</dd>
       </div>
       <div>
-        <dt className="sr-only">Lit</dt>
+        <dt className="sr-only">{t(w.moon.litLabel)}</dt>
         <dd className="readout">{t(w.moon.lit, { n: Math.round(m.illumination * 100) })}</dd>
       </div>
       <div>
-        <dt className="sr-only">Next full moon</dt>
+        <dt className="sr-only">{t(w.moon.nextFullLabel)}</dt>
         <dd className="readout">
           {days < 1 ? t(w.moon.fullTonight) : t(w.moon.fullIn, { n: Math.round(days) })}
         </dd>

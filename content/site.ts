@@ -126,6 +126,10 @@ export const widgets = {
       en: "The real phase, right now. Drag it to see the far side.",
       es: "La fase real, ahora mismo. Arrástrala para ver la cara oculta.",
     },
+    // the readout's labels, for screen readers
+    phaseLabel: { en: "Phase", es: "Fase" },
+    litLabel: { en: "Lit", es: "Iluminación" },
+    nextFullLabel: { en: "Next full moon", es: "Próxima luna llena" },
     lit: { en: "{n}% lit", es: "{n}% iluminada" },
     fullIn: { en: "Full moon in {n} days", es: "Luna llena en {n} días" },
     fullTonight: { en: "Full moon tonight", es: "Luna llena esta noche" },
