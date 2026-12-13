@@ -97,6 +97,17 @@ function slugify(s: string) {
     .replace(/^-|-$/g, "");
 }
 
+// a heading's id is unique in its note, and never one the page itself uses
+let ids = new Set<string>();
+const TAKEN = new Set(["main", "side", "note-series", "note-toc-list"]);
+function headingId(text: string) {
+  const base = slugify(text) || "section";
+  let id = base;
+  for (let n = 2; ids.has(id) || TAKEN.has(id); n++) id = `${base}-${n}`;
+  ids.add(id);
+  return id;
+}
+
 const SOURCES = { en: "Sources", es: "Fuentes" };
 const BACK = { en: "Back to the text", es: "Volver al texto" };
 
@@ -104,6 +115,7 @@ export function parseMarkdown(source: string, opts: { math?: MathOutput; lang?: 
   mathOutput = opts.math ?? "html";
   notes = new Map();
   cited = [];
+  ids = new Set();
   citedTimes.clear();
   const meta: Record<string, string> = {};
   let text = source.replace(/\r\n?/g, "\n");
@@ -180,7 +192,7 @@ export function parseMarkdown(source: string, opts: { math?: MathOutput; lang?: 
     const h = line.match(/^(#{1,3})\s+(.*)$/);
     if (h) {
       const level = Math.max(2, h[1].length);
-      html += `<h${level} id="${slugify(h[2])}">${inline(h[2])}</h${level}>`;
+      html += `<h${level} id="${headingId(h[2])}">${inline(h[2])}</h${level}>`;
       i++;
       continue;
     }
@@ -247,7 +259,7 @@ export function parseMarkdown(source: string, opts: { math?: MathOutput; lang?: 
     blocks.push({
       type: "html",
       html:
-        `<section class="note-sources"><h2 id="${slugify(title)}">${title}</h2><ol>` +
+        `<section class="note-sources"><h2 id="${headingId(title)}">${title}</h2><ol>` +
         items.map(([id, body]) => `<li id="fn-${id}">${body} ${back(id)}</li>`).join("") +
         `</ol></section>`,
     });

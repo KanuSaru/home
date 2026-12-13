@@ -3715,7 +3715,8 @@ mark.hl {
   background: var(--panel);
 }
 
-.note-toc ul {
+.note-toc ul,
+.toc-side ul {
   display: grid;
   gap: 0.3rem;
   margin: 0;
@@ -3724,12 +3725,145 @@ mark.hl {
   color: var(--ash);
 }
 
+.note-toc ul ul,
+.toc-side ul ul {
+  margin-top: 0.3rem;
+  list-style: circle;
+}
+
 .note-toc a {
   font-weight: 600;
 }
 
-.note-text h2 {
+/* narrow screens: the contents are a button that opens and closes the list */
+.note-toc-title {
+  display: none;
+}
+
+.note-toc-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variation-settings: "wdth" 112;
+  color: var(--ash);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.note-toc-toggle::after {
+  content: "+";
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--bone);
+}
+
+.note-toc.is-open .note-toc-toggle::after {
+  content: "\2212";
+}
+
+.note-toc-toggle:hover {
+  color: var(--bone);
+}
+
+.note-toc:not(.is-open) > ul {
+  display: none;
+}
+
+.note-toc.is-open > ul {
+  margin-top: 0.3rem;
+}
+
+/* wide screens: the contents are always open, and a copy stays in the sidebar while reading */
+.toc-side {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .note-toc-title {
+    display: flex;
+  }
+
+  .note-toc-toggle {
+    display: none;
+  }
+
+  .note-toc:not(.is-open) > ul {
+    display: grid;
+  }
+
+  .side:has(> .toc-side) {
+    align-self: stretch;
+  }
+
+  .toc-side {
+    display: block;
+    position: sticky;
+    /* below the floating EN / ES, which can reach this column on narrower windows */
+    top: 3.5rem;
+    max-height: calc(100vh - 4.5rem);
+    overflow-y: auto;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .toc-side a {
+    color: var(--ash);
+    text-decoration-color: transparent;
+  }
+
+  .toc-side a:hover,
+  .toc-side a[aria-current] {
+    color: var(--bone);
+    text-decoration-color: var(--blue);
+  }
+
+  .toc-side a[aria-current] {
+    font-weight: 700;
+  }
+}
+
+.note-toc a[aria-current] {
+  text-decoration-thickness: 2px;
+}
+
+.note-text h2,
+.note-text h3 {
   scroll-margin-top: 1rem;
+}
+
+/* the "#" beside a heading: faint until the heading is pointed at, or the link is focused */
+.note-text .heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+}
+
+.note-text .anchor {
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--ash);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.note-text .heading:hover .anchor,
+.note-text .anchor:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .note-text .anchor {
+    opacity: 0.6;
+  }
 }
 
 /* ---------- a note's sources, series and glossary terms ---------- */

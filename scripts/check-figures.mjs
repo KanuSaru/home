@@ -96,8 +96,12 @@ try {
   await server.ready;
   for (const width of WIDTHS) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
-    // every page starts with no saved progress
-    await context.addInitScript(() => localStorage.clear());
+    // every page starts with no saved progress, and with its own language saved,
+    // so a Spanish page isn't moved to English for following the browser's language
+    await context.addInitScript(() => {
+      localStorage.clear();
+      localStorage.setItem("lang", /\/es(\/|$)/.test(location.pathname) ? "es" : "en");
+    });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));

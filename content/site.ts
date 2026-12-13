@@ -506,6 +506,7 @@ export const notesText = {
   latest: { en: "Latest", es: "Lo más reciente" },
   minutes: { en: "{n} min read", es: "{n} min de lectura" },
   toc: { en: "In this note", es: "En esta nota" },
+  anchor: { en: "Link to this section", es: "Enlace a esta sección" },
   // a note that's part of a series (content/series.ts)
   seriesPart: { en: "Part {n} of {m} of the series", es: "Parte {n} de {m} de la serie" },
   seriesAll: { en: "The series", es: "La serie" },

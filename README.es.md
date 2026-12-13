@@ -137,6 +137,10 @@ Después escribe normal: títulos con `##`, párrafos, listas con `-`, `**negrit
   en inglés, en minúsculas y con guiones: `[caché KV](term:kv-cache)`. La nota muestra su
   definición al pasar el cursor o tocarlo, con un enlace a su módulo. Un término que no esté en
   `content/learn.ts` detiene el build.
+- **Índice**: una nota con tres o más secciones además de Fuentes las lista todas bajo su
+  título, cada `###` dentro de su `##`. En el móvil la lista se abre y se cierra; en
+  pantallas anchas queda abierta, y una copia en la barra lateral acompaña la lectura y marca
+  la sección que está en pantalla. Cada título termina en un `#` que enlaza a él.
 - **Series**: las notas con el mismo `series:` van en orden de fecha. Cada una muestra "Parte 2
   de 3" bajo su título y todas las partes al final; las que aún no salen muestran su fecha, sin
   enlace.

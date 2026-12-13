@@ -31,11 +31,12 @@ export type NoteVersion = {
   blocks: Block[];
   /** about how long it takes to read */
   minutes: number;
-  /** its sections (the ## headings), for the list at the top */
-  toc: { id: string; text: string }[];
+  /** its sections (the ## headings, each with its ### ones), for the contents */
+  toc: TocEntry[];
   /** its live figures, as content/experiments.ts names them */
   figures: string[];
 };
+export type TocEntry = { id: string; text: string; sub?: { id: string; text: string }[] };
 export type Note = {
   slug: string;
   date: string; // YYYY-MM-DD
@@ -99,7 +100,7 @@ function measure(blocks: Block[]) {
   let words = 0;
   let figures = 0;
   const keys: string[] = [];
-  const toc: { id: string; text: string }[] = [];
+  const toc: TocEntry[] = [];
   for (const b of blocks) {
     if (b.type !== "html") {
       figures++;
@@ -107,7 +108,12 @@ function measure(blocks: Block[]) {
       continue;
     }
     words += plain(b.html).split(/\s+/).filter(Boolean).length;
-    for (const m of b.html.matchAll(/<h2 id="([^"]*)">([\s\S]*?)<\/h2>/g)) toc.push({ id: m[1], text: plain(m[2]).replace(/\s+/g, " ").trim() });
+    for (const m of b.html.matchAll(/<h([23]) id="([^"]*)">([\s\S]*?)<\/h\1>/g)) {
+      const entry = { id: m[2], text: plain(m[3]).replace(/\s+/g, " ").trim() };
+      // a ### before the first ## has no section to sit in, so it stands as one
+      if (m[1] === "3" && toc.length) (toc[toc.length - 1].sub ??= []).push(entry);
+      else toc.push(entry);
+    }
   }
   return { minutes: Math.max(1, Math.round(words / 200 + figures * 0.2)), toc, figures: keys };
 }

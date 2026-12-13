@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { Note, NoteSummary, NoteVersion, SeriesPart } from "@/lib/notes";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { Note, NoteSummary, NoteVersion, SeriesPart, TocEntry } from "@/lib/notes";
 import type { Glossary } from "@/lib/glossary";
 import { notesText } from "@/content/site";
 import { series as allSeries } from "@/content/series";
@@ -112,6 +113,41 @@ function withTerms(html: string, glossary: Glossary, lang: Lang, more: (module: 
   });
 }
 
+/** A "#" after each heading, so a section can be linked to on its own. It sits beside the
+ * heading, not inside it, so a screen reader's list of headings doesn't read it. */
+function withAnchors(html: string, label: string) {
+  return html.replace(/<(h[23]) id="([^"]+)">([\s\S]*?)<\/\1>/g, (all, h: string, id: string, text: string) => {
+    // the text is already escaped HTML, so without its tags it can go in an attribute
+    const name = `${escHtml(label)}: ${text.replace(/<[^>]*>/g, "").trim()}`;
+    return `<div class="heading">${all}<a class="anchor" href="#${id}" aria-label="${name}">#</a></div>`;
+  });
+}
+
+/** The note's sections, with the one being read marked. */
+function TocList({ toc, here, id }: { toc: TocEntry[]; here: string; id?: string }) {
+  const item = (h: { id: string; text: string }) => (
+    <a href={`#${h.id}`} aria-current={h.id === here ? "location" : undefined}>
+      {h.text}
+    </a>
+  );
+  return (
+    <ul id={id}>
+      {toc.map((h) => (
+        <li key={h.id}>
+          {item(h)}
+          {h.sub && (
+            <ul>
+              {h.sub.map((s) => (
+                <li key={s.id}>{item(s)}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Where this note sits in its series: a line under the title, and every part at the end. */
 function SeriesLine({ parts, slug, name }: { parts: SeriesPart[]; slug: string; name: string }) {
   const t = useT();
@@ -179,6 +215,42 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
   const { v, other } = pick<NoteVersion>(note.versions, lang);
   const ref = useRef<HTMLElement>(null);
   const inSeries = series.length > 1 && !!note.series;
+  const hasToc = v.toc.filter((h) => h.id !== "sources" && h.id !== "fuentes").length >= 3;
+  // the contents open and close on narrow screens; wide ones always show them, and a copy in the sidebar
+  const [tocOpen, setTocOpen] = useState(false);
+  const [side, setSide] = useState<HTMLElement | null>(null);
+  const [here, setHere] = useState("");
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !hasToc) return;
+    setSide(document.getElementById("side"));
+    // the section being read is the last heading that has reached the top third of the window
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      const heads = [...el.querySelectorAll<HTMLElement>(".note-text h2[id], .note-text h3[id]")];
+      let at = -1;
+      while (at + 1 < heads.length && heads[at + 1].getBoundingClientRect().top <= window.innerHeight / 3) at++;
+      // the last short sections never reach it: at the bottom, take the one linked to, or else the last
+      if (heads.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        const linked = heads.findIndex((h) => h.id === decodeURIComponent(location.hash.slice(1)));
+        at = linked > at ? linked : heads.length - 1;
+      }
+      setHere(heads[at]?.id ?? "");
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(mark);
+    };
+    mark();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // a link to a section already on screen at the bottom changes the address but doesn't scroll
+    window.addEventListener("hashchange", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [hasToc, v]);
   // a term's card stays inside the screen: shift it back when it would cross an edge
   useEffect(() => {
     const el = ref.current;
@@ -231,22 +303,28 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
         {inSeries && <SeriesLine parts={series} slug={note.slug} name={note.series!} />}
         {other && <p className="note-notice">{t(notesText.onlyNotice)}</p>}
       </header>
-      {v.toc.filter((h) => h.id !== "sources" && h.id !== "fuentes").length >= 3 && (
-        <nav className="note-toc" aria-label={t(notesText.toc)}>
-          <p className="widget-title">{t(notesText.toc)}</p>
-          <ul>
-            {v.toc.map((h) => (
-              <li key={h.id}>
-                <a href={`#${h.id}`}>{h.text}</a>
-              </li>
-            ))}
-          </ul>
+      {hasToc && (
+        <nav className={`note-toc ${tocOpen ? "is-open" : ""}`} aria-label={t(notesText.toc)}>
+          <p className="widget-title note-toc-title">{t(notesText.toc)}</p>
+          <button type="button" className="note-toc-toggle" aria-expanded={tocOpen} aria-controls="note-toc-list" onClick={() => setTocOpen((o) => !o)}>
+            {t(notesText.toc)}
+          </button>
+          <TocList toc={v.toc} here={here} id="note-toc-list" />
         </nav>
       )}
+      {hasToc &&
+        side &&
+        createPortal(
+          <div className="widget toc-side">
+            <p className="widget-title">{t(notesText.toc)}</p>
+            <TocList toc={v.toc} here={here} />
+          </div>,
+          side,
+        )}
       <div className="note-body">
         {v.blocks.map((b, i) =>
           b.type === "html" ? (
-            <div key={i} className="note-text" dangerouslySetInnerHTML={{ __html: withTerms(b.html, glossary, lang, more, String(i)) }} />
+            <div key={i} className="note-text" dangerouslySetInnerHTML={{ __html: withTerms(withAnchors(b.html, t(notesText.anchor)), glossary, lang, more, String(i)) }} />
           ) : (
             <NoteFigure key={i} name={b.name} props={b.props} />
           ),
