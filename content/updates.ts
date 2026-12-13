@@ -9,6 +9,13 @@ export type Update = { date: string; text: L };
 
 export const updates: Update[] = [
   {
+    date: "2026-12-13",
+    text: {
+      en: "Notes picked up a few things I liked on other blogs. Each one opens with its contents, which you can fold away, and on a wide screen a copy follows you down the sidebar and marks where you are. Every heading has a # you can use to link straight to that section. At the end of each note you can now leave a comment with just your name, the same way you sign the guestbook; comments show up once I've read them. Speaking of the guestbook, my replies now appear under your messages. The maths note became part 1 of a series, From maths to language models: part 2 is out December 16, and the box at the end tells you what comes next. Learn ML has new modules and projects you can tick off.",
+      es: "Las notas estrenan algunas cosas que me gustaban de otros blogs. Cada una abre con su índice, que puedes plegar, y en una pantalla ancha una copia te acompaña en la barra lateral y marca por dónde vas. Cada título tiene un # para enlazar directo a esa sección. Al final de cada nota ya puedes dejar un comentario solo con tu nombre, igual que cuando firmas el libro de visitas; los comentarios aparecen cuando los leo. Y hablando del libro de visitas, ahora mis respuestas salen debajo de tus mensajes. La nota de matemáticas pasó a ser la parte 1 de una serie, De las matemáticas a los modelos de lenguaje: la parte 2 sale el 16 de diciembre, y el recuadro del final te dice cuál sigue. Aprende ML tiene módulos nuevos y proyectos que puedes ir marcando.",
+    },
+  },
+  {
     date: "2026-12-05",
     text: {
       en: "December is here, and with it Frostvale: if you've never written SQL, this year there's a warm-up, so no excuses. Meanwhile I gave the site a once-over: Last.fm now wants Pro to use its API, so the Music widget moved to ListenBrainz, picked up album covers on the way, and no longer says I haven't listened to anything at the start of the month. On the Work page there are new projects and, at last, links to my research. Oh, and my projects have their own addresses now, like frostvale.erickdonado.com.",
