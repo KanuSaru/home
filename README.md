@@ -129,8 +129,8 @@ in `public/notes/` and write `![what it shows](/notes/picture.png)`).
   lower case with dashes: `[caché KV](term:kv-cache)`. The note shows its definition on hover
   or tap, with a link to its module. A term that isn't in `content/learn.ts` stops the build.
 - **Contents**: a note with three or more sections besides Sources lists them all under its
-  title, each `###` inside its `##`. On phones the list opens and closes; on
-  wide screens it stays open, and a copy in the sidebar follows the reading and marks the
+  title, each `###` inside its `##`. The list opens and closes. On wide screens a copy
+  in the sidebar, open at first and also collapsible, follows the reading and marks the
   section on screen. Each heading ends in a `#` that links to it.
 - **Comments**: every note ends with its comments, from the guestbook's worker
   ([leave-a-mark](https://github.com/KanuSaru/leave-a-mark)) with `notes/<address>` as the

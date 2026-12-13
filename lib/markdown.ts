@@ -99,7 +99,7 @@ function slugify(s: string) {
 
 // a heading's id is unique in its note, and never one the page itself uses
 let ids = new Set<string>();
-const TAKEN = new Set(["main", "side", "note-series", "note-toc-list"]);
+const TAKEN = new Set(["main", "side", "note-series", "note-toc-list", "toc-side-list"]);
 function headingId(text: string) {
   const base = slugify(text) || "section";
   let id = base;

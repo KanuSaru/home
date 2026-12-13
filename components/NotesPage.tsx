@@ -217,8 +217,9 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
   const ref = useRef<HTMLElement>(null);
   const inSeries = series.length > 1 && !!note.series;
   const hasToc = v.toc.filter((h) => h.id !== "sources" && h.id !== "fuentes").length >= 3;
-  // the contents open and close on narrow screens; wide ones always show them, and a copy in the sidebar
+  // the contents open and close; wide screens also keep a copy in the sidebar, open to start with
   const [tocOpen, setTocOpen] = useState(false);
+  const [sideOpen, setSideOpen] = useState(true);
   const [side, setSide] = useState<HTMLElement | null>(null);
   const [here, setHere] = useState("");
   useEffect(() => {
@@ -306,7 +307,6 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
       </header>
       {hasToc && (
         <nav className={`note-toc ${tocOpen ? "is-open" : ""}`} aria-label={t(notesText.toc)}>
-          <p className="widget-title note-toc-title">{t(notesText.toc)}</p>
           <button type="button" className="note-toc-toggle" aria-expanded={tocOpen} aria-controls="note-toc-list" onClick={() => setTocOpen((o) => !o)}>
             {t(notesText.toc)}
           </button>
@@ -316,9 +316,11 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
       {hasToc &&
         side &&
         createPortal(
-          <div className="widget toc-side">
-            <p className="widget-title">{t(notesText.toc)}</p>
-            <TocList toc={v.toc} here={here} />
+          <div className={`widget toc-side ${sideOpen ? "is-open" : ""}`}>
+            <button type="button" className="note-toc-toggle" aria-expanded={sideOpen} aria-controls="toc-side-list" onClick={() => setSideOpen((o) => !o)}>
+              {t(notesText.toc)}
+            </button>
+            <TocList toc={v.toc} here={here} id="toc-side-list" />
           </div>,
           side,
         )}

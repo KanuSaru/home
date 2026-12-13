@@ -138,9 +138,9 @@ Después escribe normal: títulos con `##`, párrafos, listas con `-`, `**negrit
   definición al pasar el cursor o tocarlo, con un enlace a su módulo. Un término que no esté en
   `content/learn.ts` detiene el build.
 - **Índice**: una nota con tres o más secciones además de Fuentes las lista todas bajo su
-  título, cada `###` dentro de su `##`. En el móvil la lista se abre y se cierra; en
-  pantallas anchas queda abierta, y una copia en la barra lateral acompaña la lectura y marca
-  la sección que está en pantalla. Cada título termina en un `#` que enlaza a él.
+  título, cada `###` dentro de su `##`. La lista se abre y se cierra. En pantallas anchas una
+  copia en la barra lateral, abierta al principio y también plegable, acompaña la lectura y
+  marca la sección que está en pantalla. Cada título termina en un `#` que enlaza a él.
 - **Comentarios**: cada nota termina con sus comentarios, del worker del libro de visitas
   ([leave-a-mark](https://github.com/KanuSaru/leave-a-mark)) con `notes/<dirección>` como
   hilo, así que se aprueban en la misma página de administración. Cargan cuando el lector se

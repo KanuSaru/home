@@ -3735,11 +3735,7 @@ mark.hl {
   font-weight: 600;
 }
 
-/* narrow screens: the contents are a button that opens and closes the list */
-.note-toc-title {
-  display: none;
-}
-
+/* the contents are a button that opens and closes the list */
 .note-toc-toggle {
   display: flex;
   justify-content: space-between;
@@ -3765,7 +3761,8 @@ mark.hl {
   color: var(--bone);
 }
 
-.note-toc.is-open .note-toc-toggle::after {
+.note-toc.is-open .note-toc-toggle::after,
+.toc-side.is-open .note-toc-toggle::after {
   content: "\2212";
 }
 
@@ -3773,32 +3770,22 @@ mark.hl {
   color: var(--bone);
 }
 
-.note-toc:not(.is-open) > ul {
+.note-toc:not(.is-open) > ul,
+.toc-side:not(.is-open) > ul {
   display: none;
 }
 
-.note-toc.is-open > ul {
+.note-toc.is-open > ul,
+.toc-side.is-open > ul {
   margin-top: 0.3rem;
 }
 
-/* wide screens: the contents are always open, and a copy stays in the sidebar while reading */
+/* wide screens: a copy of the contents stays in the sidebar while reading */
 .toc-side {
   display: none;
 }
 
 @media (min-width: 60rem) {
-  .note-toc-title {
-    display: flex;
-  }
-
-  .note-toc-toggle {
-    display: none;
-  }
-
-  .note-toc:not(.is-open) > ul {
-    display: grid;
-  }
-
   .side:has(> .toc-side) {
     align-self: stretch;
   }
