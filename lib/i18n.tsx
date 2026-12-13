@@ -47,7 +47,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
       saved = localStorage.getItem("lang");
     } catch {}
     // Crawlers keep the address: Google renders pages with an English browser.
-    const wanted = saved === "en" || saved === "es" ? saved : /bot|crawl|spider|slurp/i.test(navigator.userAgent) ? lang : browserLang();
+    const wanted = saved === "en" || saved === "es" ? saved : /bot|crawl|spider|slurp|google|bing|yandex|baidu|lighthouse|facebookexternalhit/i.test(navigator.userAgent) ? lang : browserLang();
     if (wanted !== lang) router.replace(swapLang(path, wanted) + window.location.search + window.location.hash);
     // only on arrival; after that the switch is the only thing that changes it
     // eslint-disable-next-line react-hooks/exhaustive-deps
