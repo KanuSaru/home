@@ -513,6 +513,7 @@ export const notesText = {
   seriesAll: { en: "The series", es: "La serie" },
   seriesPrev: { en: "Previous", es: "Anterior" },
   seriesNext: { en: "Next", es: "Siguiente" },
+  seriesStep: { en: "Part {n}", es: "Parte {n}" },
   seriesSoon: { en: "out {date}", es: "sale el {date}" },
   seriesHere: { en: "you're here", es: "estás aquí" },
   // the "Try this" experiments in a note's figures, counted on Learn ML

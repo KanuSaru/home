@@ -168,16 +168,15 @@ function SeriesNav({ parts, slug, name }: { parts: SeriesPart[]; slug: string; n
   const title = (p: SeriesPart) => p.title[lang] ?? p.title.en ?? p.title.es ?? p.slug;
   const prev = parts[at - 1];
   const next = parts[at + 1];
-  const link = (p: SeriesPart, label: string, cls: string) => (
-    <p className={cls}>
-      <span className="widget-title">{label}</span>
-      {p.out ? (
-        <NoteLink slug={p.slug}>{title(p)}</NoteLink>
-      ) : (
-        <span>
-          {title(p)} <span className="muted">· {t(notesText.seriesSoon, { date: formatNoteDate(p.date, lang) })}</span>
-        </span>
-      )}
+  const link = (p: SeriesPart, back: boolean) => (
+    <p className={back ? "is-prev" : "is-next"}>
+      <span className="widget-title">
+        {back && <span className="arrow" aria-hidden="true">←</span>}
+        {t(back ? notesText.seriesPrev : notesText.seriesNext)} · {t(notesText.seriesStep, { n: parts.indexOf(p) + 1 })}
+        {!back && <span className="arrow" aria-hidden="true">→</span>}
+      </span>
+      {p.out ? <NoteLink slug={p.slug}>{title(p)}</NoteLink> : <span>{title(p)}</span>}
+      {!p.out && <span className="muted">{t(notesText.seriesSoon, { date: formatNoteDate(p.date, lang) })}</span>}
     </p>
   );
   return (
@@ -203,8 +202,8 @@ function SeriesNav({ parts, slug, name }: { parts: SeriesPart[]; slug: string; n
         ))}
       </ol>
       <div className="note-series-step">
-        {prev ? link(prev, `← ${t(notesText.seriesPrev)}`, "is-prev") : <span />}
-        {next ? link(next, `${t(notesText.seriesNext)} →`, "is-next") : <span />}
+        {prev && link(prev, true)}
+        {next && link(next, false)}
       </div>
     </nav>
   );

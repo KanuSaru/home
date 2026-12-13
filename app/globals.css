@@ -3981,25 +3981,91 @@ mark.hl {
   color: var(--ash);
 }
 
+/* the titles carry no underline until pointed at: weight and colour mark the ones out */
 .note-series-nav a {
   font-weight: 600;
+  text-decoration: none;
 }
 
+.note-series-nav a:hover,
+.note-series-nav a:focus-visible {
+  text-decoration: underline;
+}
+
+/* previous and next: two cards, the next one always on the right half */
 .note-series-step {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
   padding-top: 0.6rem;
-  border-top: 1px dashed var(--rule);
 }
 
 .note-series-step p {
+  position: relative;
   display: grid;
-  gap: 0.15rem;
+  align-content: start;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  border: 1px solid var(--rule);
+  background: var(--ground);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.note-series-step .widget-title {
+  justify-content: flex-start;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
 }
 
 .note-series-step .is-next {
+  grid-column: 2;
   text-align: right;
+}
+
+.note-series-step .is-next .widget-title {
+  justify-content: flex-end;
+}
+
+.note-series-step .arrow {
+  transition: transform 0.15s;
+}
+
+/* a card whose part is out is one big link */
+.note-series-step a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* pointed at, the card lightens and its arrow leans the way it leads */
+.note-series-step p:has(a):hover,
+.note-series-step p:has(a:focus-visible) {
+  border-color: var(--ash);
+  background: color-mix(in srgb, var(--bone) 6%, var(--ground));
+}
+
+.note-series-step .is-prev:has(a):hover .arrow,
+.note-series-step .is-prev:has(a:focus-visible) .arrow {
+  transform: translateX(-0.2rem);
+}
+
+.note-series-step .is-next:has(a):hover .arrow,
+.note-series-step .is-next:has(a:focus-visible) .arrow {
+  transform: translateX(0.2rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-series-step .arrow {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* "· out December 16, 2026" wraps as one piece */
+.note-series-nav li .muted {
+  white-space: nowrap;
 }
 
 @media (max-width: 560px) {
@@ -4008,7 +4074,7 @@ mark.hl {
   }
 
   .note-series-step .is-next {
-    text-align: left;
+    grid-column: auto;
   }
 }
 
