@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { config, notesText } from "@/content/site";
 import { useLang, useT } from "@/lib/i18n";
+import { useReader } from "@/lib/reader";
 
 const LeaveAMark = dynamic(() => import("leave-a-mark/react").then((m) => m.LeaveAMark), { ssr: false });
 const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
@@ -15,6 +16,7 @@ const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
 export function NoteComments({ slug }: { slug: string }) {
   const { lang } = useLang();
   const t = useT();
+  const { theme } = useReader();
   const ref = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -41,7 +43,7 @@ export function NoteComments({ slug }: { slug: string }) {
           siteKey={config.guestbook.turnstileSiteKey}
           thread={`notes/${slug}`}
           lang={lang}
-          theme="dark"
+          theme={theme === "dark" ? "dark" : "light"}
           title={false}
           demo={DEMO}
         />

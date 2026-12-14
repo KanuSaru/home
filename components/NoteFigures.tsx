@@ -16,6 +16,7 @@ import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { DitherMoon } from "dither-moon/react";
 import { useLang } from "@/lib/i18n";
+import { useReader } from "@/lib/reader";
 import { LearnFigure } from "@/components/LearnFigures";
 
 const LlmFigure = dynamic(() => import("@/components/LlmFigures").then((m) => m.LlmFigure));
@@ -39,8 +40,11 @@ function Caption({ text }: { text?: string }) {
 
 function OneMoon({ p, lang }: { p: Record<string, string>; lang: string }) {
   const surface = p.surface === "flat" ? FLAT : p.surface === "procedural" ? "procedural" : "nasa";
+  const { theme } = useReader();
   return (
     <DitherMoon
+      // the moon reads its ink from CSS once: a new theme draws a new one
+      key={theme}
       className="note-moon"
       date={p.date || null}
       surface={surface as never}
@@ -85,6 +89,7 @@ function MoonRow({ p }: { p: Record<string, string> }) {
 
 function Ramp({ p }: { p: Record<string, string> }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const { theme } = useReader(); // its ink is the text color
   const labels = (p.labels || "").split("|");
   useEffect(() => {
     const canvas = ref.current!;
@@ -100,7 +105,9 @@ function Ramp({ p }: { p: Record<string, string> }) {
       canvas.height = H;
       canvas.style.width = `${W * PX}px`;
       canvas.style.height = `${H * PX}px`;
-      const ink = getComputedStyle(canvas).color.match(/[\d.]+/g)!.map(Number);
+      // a canvas being taken off the page has no color to read: nothing to draw then
+      const ink = getComputedStyle(canvas).color.match(/[\d.]+/g)?.map(Number);
+      if (!ink) return;
       const img = ctx.createImageData(W, H);
       const put = (x: number, y: number, a: number) => {
         const i = (y * W + x) * 4;
@@ -124,7 +131,7 @@ function Ramp({ p }: { p: Record<string, string> }) {
     const ro = new ResizeObserver(draw);
     ro.observe(canvas.parentElement!);
     return () => ro.disconnect();
-  }, []);
+  }, [theme]);
   return (
     <figure className="note-figure">
       <div className="note-ramp">

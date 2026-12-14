@@ -507,6 +507,16 @@ export const notesText = {
   minutes: { en: "{n} min read", es: "{n} min de lectura" },
   toc: { en: "In this note", es: "En esta nota" },
   anchor: { en: "Link to this section", es: "Enlace a esta sección" },
+  // the reader's choices on a note (lib/reader.ts)
+  reader: { en: "How the note looks", es: "Cómo se ve la nota" },
+  sans: { en: "Sans", es: "Sans" },
+  serif: { en: "Serif", es: "Serif" },
+  mono: { en: "Mono", es: "Mono" },
+  font: { en: "Font: {now}. Change to {next}", es: "Fuente: {now}. Cambiar a {next}" },
+  theme: { en: "Theme: {now}. Change to {next}", es: "Tema: {now}. Cambiar a {next}" },
+  dark: { en: "Dark", es: "Oscuro" },
+  paper: { en: "Paper", es: "Papel" },
+  light: { en: "Light", es: "Claro" },
   comments: { en: "Comments", es: "Comentarios" },
   // a note that's part of a series (content/series.ts)
   seriesPart: { en: "Part {n} of {m} of the series", es: "Parte {n} de {m} de la serie" },

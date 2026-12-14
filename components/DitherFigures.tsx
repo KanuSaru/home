@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { figureKey } from "@/content/experiments";
+import { useReader } from "@/lib/reader";
 import { Choice, FigureCtx, Fx, Slider, Stats, fmt, useT as useFigT, type P } from "@/components/FigureKit";
 
 const W = 128;
@@ -108,6 +109,7 @@ function Dither({ p }: { p: P }) {
     return n;
   }, [now, before]);
   const ref = useRef<HTMLCanvasElement>(null);
+  const { theme } = useReader(); // the ink and blue come from CSS
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
@@ -129,7 +131,7 @@ function Dither({ p }: { p: P }) {
       img.data[i * 4 + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
-  }, [now, before, moved]);
+  }, [now, before, moved, theme]);
   const levels = mode === "fs" ? "—" : mode === "one" ? "1" : String(Number(mode) ** 2);
   const names: Record<Mode, string> = {
     one: t("one threshold", "un umbral"),

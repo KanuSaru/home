@@ -10,6 +10,7 @@ import { useLang, useT } from "@/lib/i18n";
 import { NoteLink, PageLink } from "@/lib/route";
 import { NoteFigure } from "@/components/NoteFigures";
 import { NoteComments } from "@/components/NoteComments";
+import { setReader, useReader, type Font, type Theme } from "@/lib/reader";
 
 type Lang = "en" | "es";
 
@@ -209,6 +210,42 @@ function SeriesNav({ parts, slug, name }: { parts: SeriesPart[]; slug: string; n
   );
 }
 
+const THEMES: Theme[] = ["dark", "paper", "light"];
+
+/** ◑, as on most sites: one icon for the switch, whatever the theme. */
+function ThemeIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+const FONTS: Font[] = ["sans", "serif", "mono"];
+const after = <V,>(list: V[], v: V) => list[(list.indexOf(v) + 1) % list.length];
+
+/** The reader's font and theme, in the masthead while a note is open; kept for every note.
+    Each button names what's on and moves to the next one. */
+function ReaderControls() {
+  const t = useT();
+  const r = useReader();
+  const nextFont = after(FONTS, r.font);
+  const nextTheme = after(THEMES, r.theme);
+  const fontLabel = t(notesText.font, { now: t(notesText[r.font]), next: t(notesText[nextFont]) });
+  const themeLabel = t(notesText.theme, { now: t(notesText[r.theme]), next: t(notesText[nextTheme]) });
+  return (
+    <div className="reader" role="group" aria-label={t(notesText.reader)}>
+      <button type="button" className="reader-font" aria-label={fontLabel} title={fontLabel} onClick={() => setReader({ font: nextFont })}>
+        <span className="reader-aa" aria-hidden="true">Aa</span> {t(notesText[r.font])}
+      </button>
+      <button type="button" className="reader-theme" aria-label={themeLabel} title={themeLabel} onClick={() => setReader({ theme: nextTheme })}>
+        <ThemeIcon />
+      </button>
+    </div>
+  );
+}
+
 export function NotePage({ note, series = [], glossary = {} }: { note: Note; series?: SeriesPart[]; glossary?: Glossary }) {
   const { lang } = useLang();
   const t = useT();
@@ -220,6 +257,9 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
   const [tocOpen, setTocOpen] = useState(false);
   const [sideOpen, setSideOpen] = useState(true);
   const [side, setSide] = useState<HTMLElement | null>(null);
+  // the reader's controls go in the masthead and beside the floating EN / ES (Shell.tsx)
+  const [slots, setSlots] = useState<HTMLElement[]>([]);
+  useEffect(() => setSlots(["reader-slot", "reader-float-slot"].flatMap((id) => document.getElementById(id) ?? [])), []);
   const [here, setHere] = useState("");
   useEffect(() => {
     const el = ref.current;
@@ -323,6 +363,7 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
           </div>,
           side,
         )}
+      {slots.map((el) => createPortal(<ReaderControls />, el, el.id))}
       <div className="note-body">
         {v.blocks.map((b, i) =>
           b.type === "html" ? (

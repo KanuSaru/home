@@ -104,6 +104,8 @@ function FloatingControls({ mastLang }: { mastLang: React.RefObject<HTMLDivEleme
   return (
     <>
       <div className={`float-lang ${langShown ? "is-shown" : ""}`}>
+        {/* a note puts its reader controls here too (NotesPage.tsx) */}
+        <div id="reader-float-slot" className="reader-slot-float" aria-hidden={!langShown || undefined} />
         <LangSwitch short hidden={!langShown} />
       </div>
       <button
@@ -228,6 +230,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <p className="epigraph">{t(epigraph)}</p>
         </div>
         <div className="mast-side">
+          {/* a note puts its reader controls here (NotesPage.tsx) */}
+          <div id="reader-slot" className="reader-slot" />
           <p className="realname">Erick Donado</p>
           <div ref={mastLang}>
             <LangSwitch />
