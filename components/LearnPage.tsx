@@ -147,7 +147,7 @@ function Cells({ d, n, label }: { d: number; n: number; label: string }) {
   );
 }
 
-/** A pixel check, drawn on a 7×6 grid like the back-to-top arrow. */
+/** A pixel check, drawn on a 7×6 grid. */
 function Check() {
   return (
     <svg viewBox="0 0 7 6" aria-hidden="true" shapeRendering="crispEdges">

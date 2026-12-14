@@ -115,9 +115,9 @@ function FloatingControls({ mastLang }: { mastLang: React.RefObject<HTMLDivEleme
         aria-hidden={!topShown || undefined}
         tabIndex={topShown ? undefined : -1}
       >
-        {/* a pixel arrow, drawn on a 7×8 grid */}
-        <svg viewBox="0 0 7 8" aria-hidden="true" shapeRendering="crispEdges">
-          <path d="M3 0h1v1h1v1h1v1h1v1H5v4H2V4H0V3h1V2h1V1h1z" fill="currentColor" />
+        {/* a line arrow on a 16px grid, like the music player's icons */}
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 13.5V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </button>
     </>
