@@ -15,7 +15,7 @@ function shortDate(date: string, lang: "en" | "es") {
   }).format(new Date(Date.UTC(y, (m || 1) - 1, d || 1)));
 }
 
-function List({ items }: { items: Update[] }) {
+function List({ items, brief }: { items: Update[]; brief?: boolean }) {
   const { lang } = useLang();
   const t = useT();
   return (
@@ -23,21 +23,21 @@ function List({ items }: { items: Update[] }) {
       {items.map((u, i) => (
         <li key={u.date + i}>
           <time dateTime={u.date}>{shortDate(u.date, lang)}</time>
-          <p>{t(u.text)}</p>
+          <p>{t((brief && u.short) || u.text)}</p>
         </li>
       ))}
     </ol>
   );
 }
 
-/** The latest three, for the sidebar. */
+/** The latest three, for the sidebar, in their short form when they have one. */
 export function UpdatesWidget() {
   const t = useT();
   if (!updates.length) return null;
   return (
     <section className="widget">
       <h2 className="widget-title">{t(w.updates.title)}</h2>
-      <List items={updates.slice(0, 3)} />
+      <List items={updates.slice(0, 3)} brief />
       {updates.length > 3 && (
         <p className="small">
           <PageLink to="updates">{t(w.updates.all)}</PageLink>

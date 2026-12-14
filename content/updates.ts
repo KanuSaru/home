@@ -2,14 +2,19 @@
 // The sidebar shows the latest three; /updates/ shows them all.
 // Add an entry at the top: { date: "2026-11-15", text: { en: "…", es: "…" } }
 // One entry per date: if the top entry already has today's date, add to its text.
+// A long entry also gets `short`, a sentence or two that the sidebar shows instead.
 
 import type { L } from "./site";
 
-export type Update = { date: string; text: L };
+export type Update = { date: string; text: L; short?: L };
 
 export const updates: Update[] = [
   {
     date: "2026-12-13",
+    short: {
+      en: "Notes now have foldable contents, a # link on every heading, and comments at the end. The maths note became part 1 of a series.",
+      es: "Las notas ahora tienen índice plegable, un # para enlazar cada título y comentarios al final. La nota de matemáticas pasó a ser la parte 1 de una serie.",
+    },
     text: {
       en: "Notes picked up a few things I liked on other blogs. Each one opens with its contents, which you can fold away, and on a wide screen a copy follows you down the sidebar and marks where you are. Every heading has a # you can use to link straight to that section. At the end of each note you can now leave a comment with just your name, the same way you sign the guestbook; comments show up once I've read them. Speaking of the guestbook, my replies now appear under your messages. The maths note became part 1 of a series, From maths to language models: part 2 is out December 16, and the box at the end tells you what comes next. Learn ML has new modules and projects you can tick off.",
       es: "Las notas estrenan algunas cosas que me gustaban de otros blogs. Cada una abre con su índice, que puedes plegar, y en una pantalla ancha una copia te acompaña en la barra lateral y marca por dónde vas. Cada título tiene un # para enlazar directo a esa sección. Al final de cada nota ya puedes dejar un comentario solo con tu nombre, igual que cuando firmas el libro de visitas; los comentarios aparecen cuando los leo. Y hablando del libro de visitas, ahora mis respuestas salen debajo de tus mensajes. La nota de matemáticas pasó a ser la parte 1 de una serie, De las matemáticas a los modelos de lenguaje: la parte 2 sale el 16 de diciembre, y el recuadro del final te dice cuál sigue. Aprende ML tiene módulos nuevos y proyectos que puedes ir marcando.",
@@ -17,6 +22,10 @@ export const updates: Update[] = [
   },
   {
     date: "2026-12-05",
+    short: {
+      en: "Frostvale is here, with a warm-up if you've never written SQL. The Music widget moved to ListenBrainz, and the Work page has new projects.",
+      es: "Llegó Frostvale, con un calentamiento si nunca has escrito SQL. El widget de Música se pasó a ListenBrainz, y en Trabajo hay proyectos nuevos.",
+    },
     text: {
       en: "December is here, and with it Frostvale: if you've never written SQL, this year there's a warm-up, so no excuses. Meanwhile I gave the site a once-over: Last.fm now wants Pro to use its API, so the Music widget moved to ListenBrainz, picked up album covers on the way, and no longer says I haven't listened to anything at the start of the month. On the Work page there are new projects and, at last, links to my research. Oh, and my projects have their own addresses now, like frostvale.erickdonado.com.",
       es: "Diciembre llegó, y con él Frostvale: si nunca has escrito SQL, este año hay un calentamiento, así que no hay excusa. Mientras tanto le di una vuelta al sitio: Last.fm ahora pide Pro para usar su API, así que el widget de Música se pasó a ListenBrainz, de paso ganó portadas y ya no dice que no he escuchado nada a principio de mes. En Trabajo hay proyectos nuevos y, por fin, enlaces a lo que investigo. Ah, y mis proyectos estrenan dirección propia, como frostvale.erickdonado.com.",
@@ -24,6 +33,10 @@ export const updates: Update[] = [
   },
   {
     date: "2026-11-26",
+    short: {
+      en: "There's a scrollbar now (move the mouse to the right edge), a Menu button on phones, and the site has its own icon.",
+      es: "Ahora hay barra de desplazamiento (lleva el mouse al borde derecho), un botón de Menú en el celular, y el sitio tiene su propio ícono.",
+    },
     text: {
       en: "A friend's scroll wheel died and he couldn't get around the site, so now there's a scrollbar: on a computer, move the mouse to the right edge and it appears. On phones, a Menu button opens the sidebar from the right, and my name and the language switch stay beside \u201cKanu\u201d. Oh, and the site finally has its own icon.",
       es: "A un amigo se le dañó la rueda del mouse y no podía moverse por el sitio, así que ahora hay barra de desplazamiento: en computador, lleva el mouse al borde derecho y aparece. En celular, un botón de Menú abre la barra lateral desde la derecha, y mi nombre y el cambio de idioma se quedan al lado de \u201cKanu\u201d. Ah, y el sitio por fin tiene su propio ícono.",

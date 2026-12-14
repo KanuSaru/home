@@ -63,7 +63,8 @@ palabras nunca obliga a tocar un componente.
 - **Cabecera, lista de páginas, pie de página:** `components/Shell.tsx`. La línea bajo
   "Kanu" es `epigraph` en `content/site.ts`.
 - **Registro de cambios:** agrega una entrada al principio de `content/updates.ts`. La barra
-  lateral muestra las tres últimas; `/updates/` las muestra todas.
+  lateral muestra las tres últimas; `/updates/` las muestra todas. Una entrada larga lleva
+  además `short`, que la barra lateral muestra en lugar del texto completo.
 - **Una página nueva** necesita un archivo en `app/<página>/` y otro en `app/es/<página>/`,
   y una entrada en `nav` en `content/site.ts`.
 - **Estilos y colores:** `app/globals.css`, con los colores definidos al principio.

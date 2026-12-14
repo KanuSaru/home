@@ -60,7 +60,8 @@ words never means touching a component.
 - **Masthead, pages list, footer:** `components/Shell.tsx`. The line under "Kanu" is
   `epigraph` in `content/site.ts`.
 - **Updates log:** add an entry at the top of `content/updates.ts`. The sidebar shows the
-  latest three; `/updates/` shows them all.
+  latest three; `/updates/` shows them all. A long entry also gets `short`, which the
+  sidebar shows instead of the full text.
 - **A new page** needs a file in both `app/<page>/` and `app/es/<page>/`, and an entry in
   `nav` in `content/site.ts`.
 - **Styles and colors:** `app/globals.css`, with the color tokens at the top.
