@@ -512,7 +512,8 @@ export const notesText = {
   sans: { en: "Sans", es: "Sans" },
   serif: { en: "Serif", es: "Serif" },
   mono: { en: "Mono", es: "Mono" },
-  font: { en: "Font: {now}. Change to {next}", es: "Fuente: {now}. Cambiar a {next}" },
+  // starts with what the button shows, so voice control finds it by its text
+  font: { en: "Aa {now}: change the font to {next}", es: "Aa {now}: cambiar la fuente a {next}" },
   theme: { en: "Theme: {now}. Change to {next}", es: "Tema: {now}. Cambiar a {next}" },
   dark: { en: "Dark", es: "Oscuro" },
   paper: { en: "Paper", es: "Papel" },

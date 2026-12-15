@@ -146,10 +146,10 @@ Después escribe normal: títulos con `##`, párrafos, listas con `-`, `**negrit
   ([leave-a-mark](https://github.com/KanuSaru/leave-a-mark)) con `notes/<dirección>` como
   hilo, así que se aprueban en la misma página de administración. Cargan cuando el lector se
   acerca al final.
-- **Lectura**: con una nota abierta, el encabezado (y el EN / ES flotante cuando se va de la
-  pantalla) deja alternar su texto entre sans, serif y mono, y el tema entre oscuro, papel y
-  claro. La elección se guarda para todas las notas (`lib/reader.ts`) y se aplica antes de
-  dibujar la página; el resto del sitio sigue oscuro.
+- **Lectura**: con una nota abierta, el encabezado (y, en pantallas anchas, el EN / ES
+  flotante cuando se va de la pantalla) deja alternar su texto entre sans, serif y mono, y
+  el tema entre oscuro, papel y claro. La elección se guarda para todas las notas
+  (`lib/reader.ts`) y se aplica antes de dibujar la página; el resto del sitio sigue oscuro.
 - **Series**: las notas con el mismo `series:` van en orden de fecha. Cada una muestra "Parte 2
   de 3" bajo su título y todas las partes al final; las que aún no salen muestran su fecha, sin
   enlace.

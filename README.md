@@ -136,10 +136,10 @@ in `public/notes/` and write `![what it shows](/notes/picture.png)`).
 - **Comments**: every note ends with its comments, from the guestbook's worker
   ([leave-a-mark](https://github.com/KanuSaru/leave-a-mark)) with `notes/<address>` as the
   thread, so they're approved on the same admin page. They load when the reader nears the end.
-- **Reading**: while a note is open, the masthead (and the floating EN / ES once it scrolls
-  away) lets the reader cycle its text through sans, serif and mono and its theme through
-  dark, paper and light. The choice is kept for every note (`lib/reader.ts`) and set before
-  the page is drawn; the rest of the site stays dark.
+- **Reading**: while a note is open, the masthead (and, on wide screens, the floating EN /
+  ES once it scrolls away) lets the reader cycle its text through sans, serif and mono and
+  its theme through dark, paper and light. The choice is kept for every note
+  (`lib/reader.ts`) and set before the page is drawn; the rest of the site stays dark.
 - **Series**: notes with the same `series:` go in date order. Each shows "Part 2 of 3" under
   its title and every part at the end; parts not out yet show their date, without a link.
 - **Experiments**: the "Try this" steps in the interactive figures are saved with Learn

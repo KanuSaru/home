@@ -102,7 +102,8 @@ export function ScrollRail() {
     const room = rail.current.clientHeight - thumb.current.offsetHeight;
     if (room <= 0) return;
     const dy = e.clientY - drag.current.startY;
-    window.scrollTo({ top: drag.current.startScroll + (dy / room) * maxScroll(), behavior: "auto" });
+    // instant: a note asks for smooth scrolling, and the page must stay under the pointer
+    window.scrollTo({ top: drag.current.startScroll + (dy / room) * maxScroll(), behavior: "instant" as ScrollBehavior });
   };
   const onThumbUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
