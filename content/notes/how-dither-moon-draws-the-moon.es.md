@@ -10,7 +10,7 @@ La luna de mi página de inicio no es una imagen. Varias veces por segundo, un p
 
 Esta nota lo recorre paso a paso. Todas las lunas de aquí abajo están vivas: muestran la fecha escrita debajo y puedes arrastrarlas para girarlas.
 
-## 1. En qué punto de su ciclo está la Luna
+## En qué punto de su ciclo está la Luna
 
 Una fase es pura geometría. El Sol siempre ilumina la mitad de la Luna; lo que cambia es cuánto de esa mitad iluminada mira hacia nosotros. Eso depende del ángulo entre el Sol y la Tierra visto desde la Luna, llamado **ángulo de fase**. Con 0° vemos todo el lado iluminado (luna llena); con 180°, nada (luna nueva).
 
@@ -26,7 +26,7 @@ Lo comprobé con eclipses, que son las lunas nuevas y llenas con la hora más pr
 
 Un detalle sobre los nombres: luna nueva, cuarto creciente, luna llena y cuarto menguante son instantes, no días. Por eso la librería solo usa esos nombres a menos de un día del momento exacto, y los nombres intermedios ("gibosa creciente", "luna menguante"…) el resto del tiempo.
 
-## 2. Una esfera iluminada de lado
+## Una esfera iluminada de lado
 
 El dibujo empieza pequeño: un lienzo cuadrado de unos cien píxeles de lado. Para cada píxel, si cae dentro del círculo, el programa busca el punto correspondiente en la cara frontal de una esfera. En una esfera de radio 1, ese punto también es la dirección hacia la que mira la superficie ahí (su *normal*), que es todo lo que hace falta para iluminarla.
 
@@ -41,7 +41,7 @@ Encima va una curva de tonos que mantiene sólida la mayor parte del lado ilumin
 
 ::moon date=2026-11-21 surface=flat caption="Solo la iluminación: una esfera blanca lisa bajo el ángulo real del Sol el 21 de noviembre. Fíjate en lo pareja que se mantiene hasta su borde derecho."
 
-## 3. Envolverla con el mapa de la NASA
+## Envolverla con el mapa de la NASA
 
 Luego viene la superficie. El Scientific Visualization Studio de la NASA publica el [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), un mapa de color y un mapa de elevación de toda la Luna hechos con datos del Lunar Reconnaissance Orbiter, de uso libre.[^nasa]
 
@@ -51,7 +51,7 @@ Los dos mapas viajan dentro de la librería, unos 33 KB, así que nunca tiene qu
 
 ::moon date=2026-11-21 relief=0 caption="Con el mapa de la NASA, todavía sin relieve. Los mares oscuros son las formas en las que la gente ve una cara o un conejo."
 
-## 4. Cráteres que atrapan la luz
+## Cráteres que atrapan la luz
 
 La elevación no se dibuja como altura. En su lugar, para cada punto la librería mira el mapa de elevación justo al este y al oeste, y justo al norte y al sur, para obtener la **pendiente** ahí. Inclina la normal de la superficie según esa pendiente antes de iluminarla, así que la pared de un cráter que mira al Sol se aclara y la que le da la espalda se oscurece.
 
@@ -61,7 +61,7 @@ La inclinación se calcula en el sistema de referencia propio de la Luna y luego
 
 ::moon date=2026-11-17 caption="Cuarto creciente, con relieve. Mira a lo largo de la línea de sombra recta: ahí es donde aparecen los cráteres."
 
-## 5. Encendido o apagado: tramado ordenado
+## Encendido o apagado: tramado ordenado
 
 A estas alturas cada píxel tiene un brillo entre 0 y 1, pero la luna se dibuja con un solo color sobre nada: cada píxel es tinta o vacío. La regla más simple es un umbral: encendido si el brillo pasa de la mitad. Eso tira a la basura todo lo intermedio.
 
@@ -79,7 +79,7 @@ Así, un gris del 50 % se vuelve un tablero de ajedrez, uno del 25 % un punto ca
 
 El lado nocturno tampoco queda del todo vacío. Conserva un 5 % del brillo de la superficie, justo lo suficiente para que las tierras altas más claras crucen los umbrales más bajos como puntos dispersos, algo parecido a la luz cenicienta.
 
-## 6. Píxeles, estrellas y girarla con la mano
+## Píxeles, estrellas y girarla con la mano
 
 El lienzo pequeño se muestra 2 o 3 veces más grande con `image-rendering: pixelated`, así que cada píxel de la luna se vuelve un cuadrado nítido en vez de una mancha borrosa. Se redibuja unas nueve veces por segundo. Una tasa de cuadros baja le va bien al estilo pixelado y casi no gasta batería.
 

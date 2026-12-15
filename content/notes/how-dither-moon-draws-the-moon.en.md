@@ -10,7 +10,7 @@ The moon on my home page isn't an image. A few times a second, a small program w
 
 This note goes through it one step at a time. Every moon below is live: it shows the date written under it, and you can drag it to turn it.
 
-## 1. Where the Moon is in its cycle
+## Where the Moon is in its cycle
 
 A phase is just geometry. The Sun always lights half of the Moon; what changes is how much of that lit half faces us. That depends on the angle between the Sun and the Earth as seen from the Moon, called the **phase angle**. At 0° we see the whole lit side (full moon); at 180° we see none of it (new moon).
 
@@ -26,7 +26,7 @@ I checked it against eclipses, which are the most precisely timed new and full m
 
 One detail about names: new, first quarter, full and last quarter are instants, not days. So the library only uses those names within about a day of the exact moment, and the in-between names ("waxing gibbous", "waning crescent"…) the rest of the time.
 
-## 2. A ball, lit from the side
+## A ball, lit from the side
 
 The drawing itself starts small: a square canvas about a hundred pixels across. For each pixel, if it falls inside the circle, the program finds the matching point on the front of a sphere. On a sphere of radius 1, that point is also the direction the surface faces there (its *normal*), which is everything we need to light it.
 
@@ -41,7 +41,7 @@ On top of that goes a tone curve that keeps most of the lit side solid and leave
 
 ::moon date=2026-11-21 surface=flat caption="Only the lighting: a plain white ball under the Sun's real angle on November 21. Notice how evenly lit it stays all the way to its right edge."
 
-## 3. Wrapping NASA's map around it
+## Wrapping NASA's map around it
 
 Next comes the surface. NASA's Scientific Visualization Studio publishes the [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), a color map and an elevation map of the whole Moon built from Lunar Reconnaissance Orbiter data, free for anyone to use.[^nasa]
 
@@ -51,7 +51,7 @@ Both maps travel inside the library, about 33 KB, so it never has to fetch anyth
 
 ::moon date=2026-11-21 relief=0 caption="With NASA's map, no relief yet. The dark seas are the shapes people see as a face or a rabbit."
 
-## 4. Craters that catch the light
+## Craters that catch the light
 
 Elevation isn't drawn as height. Instead, for each point the library looks at the elevation map just east and west, and just north and south, to get the **slope** there. It tilts the surface normal by that slope before lighting it, so a crater wall facing the Sun gets brighter and the one facing away gets darker.
 
@@ -61,7 +61,7 @@ The tilt is worked out in the Moon's own frame and then turned back to the view.
 
 ::moon date=2026-11-17 caption="First quarter, with relief. Look along the straight shadow line: that's where the craters show."
 
-## 5. On or off: ordered dithering
+## On or off: ordered dithering
 
 At this point every pixel has a brightness between 0 and 1, but the moon is drawn in one color on nothing: each pixel is either ink or empty. The simplest rule is a threshold: on if the brightness is over one half. It throws away everything in between.
 
@@ -79,7 +79,7 @@ Why not error diffusion, like Floyd–Steinberg, which usually looks more natura
 
 The night side isn't completely empty either. It keeps 5% of the surface brightness, which is just enough for the brightest highlands to cross the lowest thresholds as sparse dots, a little like earthshine.
 
-## 6. Pixels, stars and turning it by hand
+## Pixels, stars and turning it by hand
 
 The small canvas is shown 2 or 3 times bigger with `image-rendering: pixelated`, so every moon pixel becomes a crisp square instead of a blur. It redraws about nine times a second. A low frame rate suits the pixel look and barely uses any battery.
 
