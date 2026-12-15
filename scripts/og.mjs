@@ -139,7 +139,7 @@ function noteImage(note, lily) {
   return frame(
     h(
       "div",
-      { style: { display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", width: 720 } },
+      { style: { display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", flex: 1, minWidth: 0, marginRight: 48 } },
       h("div", { style: { fontFamily: "Jacquard", fontSize: 96, lineHeight: 1, color: C.bone } }, "Kanu"),
       h(
         "div",
@@ -154,7 +154,7 @@ function noteImage(note, lily) {
           h("div", { style: { fontFamily: "Archivo", fontWeight: 700, fontSize: 34, lineHeight: 1.15, color: C.ash, marginTop: 14 } }, second),
       ),
     ),
-    h("img", { src: lily.src, width: lily.w * 0.7, height: lily.h * 0.7, style: { opacity: 0.85 } }),
+    h("img", { src: lily.src, width: lily.w * 0.7, height: lily.h * 0.7, style: { opacity: 0.85, flexShrink: 0 } }),
   );
 }
 
@@ -165,7 +165,7 @@ function pageImage([, label, title, second], lily) {
   return frame(
     h(
       "div",
-      { style: { display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", width: 720 } },
+      { style: { display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", flex: 1, minWidth: 0, marginRight: 48 } },
       h("div", { style: { fontFamily: "Jacquard", fontSize: 96, lineHeight: 1, color: C.bone } }, "Kanu"),
       h(
         "div",
@@ -175,7 +175,7 @@ function pageImage([, label, title, second], lily) {
         h("div", { style: { fontFamily: "Archivo", fontWeight: 700, fontSize: 34, lineHeight: 1.15, color: C.ash, marginTop: 14 } }, second),
       ),
     ),
-    h("img", { src: lily.src, width: lily.w * 0.7, height: lily.h * 0.7, style: { opacity: 0.85 } }),
+    h("img", { src: lily.src, width: lily.w * 0.7, height: lily.h * 0.7, style: { opacity: 0.85, flexShrink: 0 } }),
   );
 }
 
