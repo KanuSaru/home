@@ -1636,13 +1636,10 @@ main {
   display: none;
 }
 
-/* on phones there's no room beside the name: under the language switch */
+/* on phones and tablets they move out of the masthead and into the menu */
 @media (max-width: 59.99rem) {
   .reader-slot {
-    grid-column: 2;
-    grid-row: 3;
-    margin-right: 0;
-    justify-self: end;
+    display: none;
   }
 }
 
@@ -4678,11 +4675,26 @@ html:has(article.note) .float-lang {
 
 .side-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--rule);
+}
+
+/* a note's reader controls get their own row under the switch and Close */
+.reader-slot-menu {
+  order: 1;
+  flex-basis: 100%;
+}
+
+.reader-slot-menu:empty {
+  display: none;
+}
+
+.reader-slot-menu .reader button:first-child {
+  padding-left: 0;
 }
 
 .side-backdrop {

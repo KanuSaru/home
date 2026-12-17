@@ -225,7 +225,7 @@ function ThemeIcon() {
 const FONTS: Font[] = ["sans", "serif", "mono"];
 const after = <V,>(list: V[], v: V) => list[(list.indexOf(v) + 1) % list.length];
 
-/** The reader's font and theme, in the masthead while a note is open; kept for every note.
+/** The reader's font and theme, in the masthead (the menu on phones) while a note is open; kept for every note.
     Each button names what's on and moves to the next one. */
 function ReaderControls() {
   const t = useT();
@@ -257,9 +257,9 @@ export function NotePage({ note, series = [], glossary = {} }: { note: Note; ser
   const [tocOpen, setTocOpen] = useState(false);
   const [sideOpen, setSideOpen] = useState(true);
   const [side, setSide] = useState<HTMLElement | null>(null);
-  // the reader's controls go in the masthead and beside the floating EN / ES (Shell.tsx)
+  // the reader's controls go in the masthead, beside the floating EN / ES and, on phones, in the menu (Shell.tsx)
   const [slots, setSlots] = useState<HTMLElement[]>([]);
-  useEffect(() => setSlots(["reader-slot", "reader-float-slot"].flatMap((id) => document.getElementById(id) ?? [])), []);
+  useEffect(() => setSlots(["reader-slot", "reader-float-slot", "reader-menu-slot"].flatMap((id) => document.getElementById(id) ?? [])), []);
   const [here, setHere] = useState("");
   useEffect(() => {
     const el = ref.current;

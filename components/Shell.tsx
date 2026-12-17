@@ -273,6 +273,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {/* only on phones and tablets, at the top of the drawer */}
           <div className="side-head">
             <LangSwitch />
+            {/* a note puts its reader controls here on phones (NotesPage.tsx) */}
+            <div id="reader-menu-slot" className="reader-slot-menu" />
             <button type="button" className="side-close" onClick={closeMenu}>
               {t(ui.close)} <span aria-hidden="true">✕</span>
             </button>
